@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/analyze`,
+      url: `${baseUrl}/generate`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,

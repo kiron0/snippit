@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx,json,css,mjs}\"",
-    "upgrade": "bunx --bun ncu -u && bun install"
+    "upgrade": "bunx --bun ncu -u && bun install",
+    "push": "git add . && git commit -m 'chore: update' && git push"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
