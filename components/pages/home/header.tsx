@@ -32,7 +32,7 @@ export function Header() {
         isMounted && !isAtTop && "border-b"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-0">
+      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-0">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"

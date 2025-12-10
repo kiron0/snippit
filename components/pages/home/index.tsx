@@ -14,7 +14,7 @@ export function Home() {
       <div className="from-background to-muted/10 min-h-screen bg-linear-to-b">
         <Header />
         <HeroSection />
-        <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-0">
+        <main className="container mx-auto px-4 sm:px-6 lg:px-0">
           <FeaturesSection />
           <CtaSection />
         </main>

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Check, Clipboard, Download, Sparkles } from "lucide-react"
+import { ArrowRight, Check, Clipboard, Copy, Sparkles } from "lucide-react"
 import { motion } from "motion/react"
 
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll"
@@ -9,9 +9,13 @@ import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 
 const HERO_STATS = [
-  { value: "4", label: "Editors supported", icon: Clipboard },
-  { value: "Live", label: "Preview updates", icon: Check },
-  { value: "1-click", label: "Copy & download", icon: Download },
+  {
+    value: "4",
+    label: "Editors Supported",
+    icon: Clipboard,
+  },
+  { value: "Live", label: "Preview & Validation", icon: Check },
+  { value: "1-click", label: "Copy Clean Snippets", icon: Copy },
 ]
 
 export function HeroSection() {
@@ -23,22 +27,22 @@ export function HeroSection() {
         <div className="bg-grid-white/10 dark:bg-grid-white/[0.06] absolute inset-0 bg-size-[20px_20px]" />
         <div className="from-background via-primary/10 pointer-events-none absolute right-0 bottom-0 left-0 h-48 bg-linear-to-t to-transparent" />
       </div>
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-0">
+      <div className="relative container mx-auto px-4 sm:px-6 lg:px-0">
         <div className="mx-auto flex max-w-4xl flex-col items-center space-y-8 text-center">
           <Badge className="border-zinc-300 bg-white/95 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-zinc-900 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/95 dark:text-zinc-100">
             <Sparkles className="mr-2 h-3.5 w-3.5" />
-            Snippets, exactly like the originals
+            Feature-packed for snippet authors
           </Badge>
           <h1 className="dark:text-foreground text-4xl font-semibold tracking-tight text-balance text-zinc-900 md:text-5xl lg:text-6xl">
-            Build editor snippets
+            Generate editor-perfect snippets
             <span className="from-primary bg-linear-to-r to-sky-400 bg-clip-text text-transparent">
               {" "}
-              for VS Code, Sublime, Atom, and Zed
+              without guessing formats
             </span>
           </h1>
           <p className="text-muted-foreground max-w-2xl text-base leading-relaxed md:text-lg">
-            Match the original snippet formats, preview changes live, and export
-            with the correct filename—no guesswork required.
+            Export schema-accurate snippets for every supported editor, with
+            live preview, validation, and filename guidance built in.
           </p>
           <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row sm:gap-4">
             <Link
@@ -73,17 +77,17 @@ export function HeroSection() {
             <div className="border-muted bg-muted flex h-9 items-center rounded-full border px-4 backdrop-blur dark:border-white/20 dark:bg-white/20">
               <div className="mr-2 flex h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               <span className="text-foreground dark:text-foreground">
-                Live preview & filename helpers
+                Live preview + schema validation
               </span>
             </div>
             <span className="text-primary-foreground/70 hidden text-xs tracking-[0.4em] uppercase sm:inline">
               •
             </span>
             <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase">
-              Built for production datasets
+              Correct filenames for every editor
             </p>
           </div>
-          <div className="grid w-full max-w-2xl grid-cols-1 gap-4 pt-10 sm:grid-cols-3">
+          <div className="grid w-full max-w-5xl grid-cols-1 gap-4 pt-10 sm:grid-cols-3">
             {HERO_STATS.map((stat) => {
               const Icon = stat.icon
               return (

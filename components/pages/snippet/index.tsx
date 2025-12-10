@@ -1,15 +1,14 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Clipboard, RefreshCw } from "lucide-react"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { useForm, useWatch, type ControllerRenderProps } from "react-hook-form"
 
-import parseAtom from "@/lib/parseAtom"
-import parseSublimeText from "@/lib/parseSublimeText"
-import parseVSCode from "@/lib/parseVSCode"
-import parseZed from "@/lib/parseZed"
+import { formSchema } from "@/lib/schema"
+import { DEFAULT_STATE, EditorState, FormatKey } from "@/lib/types"
+import { formatDefinitions } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -22,108 +21,92 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
-import { Footer } from "../pages/home/footer"
-import { Header } from "../pages/home/header"
-
-type FormatKey = "vscode" | "sublime" | "atom" | "zed"
-
-type EditorState = {
-  description: string
-  tabTrigger: string
-  snippet: string
-  format: FormatKey
-}
-
-const DEFAULT_STATE: EditorState = {
-  description: "",
-  tabTrigger: "",
-  snippet: "",
-  format: "vscode",
-}
-
-const formatDefinitions: Record<
-  FormatKey,
-  { label: string; extension: string; build: (state: EditorState) => string }
-> = {
-  vscode: {
-    label: "VS Code",
-    extension: "code-snippets",
-    build: (state) =>
-      wrapWithBraces(
-        parseVSCode(state.description, state.tabTrigger, state.snippet)
-      ),
-  },
-  sublime: {
-    label: "Sublime Text",
-    extension: "sublime-snippet",
-    build: (state) =>
-      parseSublimeText(state.description, state.tabTrigger, state.snippet),
-  },
-  atom: {
-    label: "Atom",
-    extension: "cson",
-    build: (state) =>
-      wrapWithScope(
-        parseAtom(state.description, state.tabTrigger, state.snippet)
-      ),
-  },
-  zed: {
-    label: "Zed",
-    extension: "json",
-    build: (state) =>
-      wrapWithBraces(
-        parseZed(state.description, state.tabTrigger, state.snippet)
-      ),
-  },
-}
-
-const STORAGE_KEY = "snippet-generator-state"
-
-const formSchema = z.object({
-  description: z.string().min(1, { message: "Description is required." }),
-  tabTrigger: z.string().min(1, { message: "Tab trigger is required." }),
-  snippet: z.string().min(1, { message: "Snippet cannot be empty." }),
-  format: z.enum(["vscode", "sublime", "atom", "zed"]),
-})
-
-function wrapWithBraces(content: string) {
-  const trimmed = content.trim()
-  return `{\n${trimmed}\n}`
-}
-
-function wrapWithScope(content: string) {
-  const scoped = content
-    .trim()
-    .split("\n")
-    .map((line) => `  ${line}`)
-    .join("\n")
-  return `.source.js:\n${scoped}\n`
-}
+import { Footer } from "../home/footer"
+import { Header } from "../home/header"
 
 export function SnippetApp() {
-  const [editorState, setEditorState] = useState<EditorState>(() => {
-    if (typeof window === "undefined") return DEFAULT_STATE
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) {
-      try {
-        const parsed: EditorState = JSON.parse(stored)
-        return { ...DEFAULT_STATE, ...parsed }
-      } catch {
-        return DEFAULT_STATE
-      }
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname()
+
+  const stateFromQuery = useMemo<EditorState>(() => {
+    const params = searchParams
+    if (!params) return DEFAULT_STATE
+
+    const formatParam = params.get("format")
+    const descriptionParam = params.get("description")
+    const tabTriggerParam = params.get("tabTrigger")
+    const snippetParam = params.get("snippet")
+
+    const next: EditorState = { ...DEFAULT_STATE }
+    if (
+      formatParam === "vscode" ||
+      formatParam === "sublime" ||
+      formatParam === "atom" ||
+      formatParam === "zed"
+    ) {
+      next.format = formatParam
     }
-    return DEFAULT_STATE
+    if (descriptionParam !== null) next.description = descriptionParam
+    if (tabTriggerParam !== null) next.tabTrigger = tabTriggerParam
+    if (snippetParam !== null) next.snippet = snippetParam
+    return next
+  }, [searchParams])
+
+  const form = useForm<EditorState>({
+    resolver: zodResolver(formSchema),
+    defaultValues: stateFromQuery,
   })
-  const output = useMemo(
-    () => formatDefinitions[editorState.format].build(editorState),
-    [editorState]
+
+  const description = useWatch({ control: form.control, name: "description" })
+  const tabTrigger = useWatch({ control: form.control, name: "tabTrigger" })
+  const snippet = useWatch({ control: form.control, name: "snippet" })
+  const format = useWatch({ control: form.control, name: "format" })
+
+  const currentState = useMemo<EditorState>(
+    () => ({
+      description: description ?? "",
+      tabTrigger: tabTrigger ?? "",
+      snippet: snippet ?? "",
+      format: format ?? "vscode",
+    }),
+    [description, tabTrigger, snippet, format]
   )
+
+  const output = useMemo(
+    () => formatDefinitions[currentState.format].build(currentState),
+    [currentState]
+  )
+
+  const codeRef = useRef<HTMLElement>(null)
+  const [outputSelected, setOutputSelected] = useState(false)
   const [copied, setCopied] = useState(false)
+  const lastSyncedQuery = useRef<string | null>(null)
+
+  const serializeState = (state: EditorState) => {
+    const params = new URLSearchParams()
+    if (state.description) params.set("description", state.description)
+    if (state.tabTrigger) params.set("tabTrigger", state.tabTrigger)
+    if (state.snippet) params.set("snippet", state.snippet)
+    params.set("format", state.format)
+    return params.toString()
+  }
 
   useEffect(() => {
-    if (typeof window === "undefined") return
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(editorState))
-  }, [editorState])
+    const queryString = serializeState(currentState)
+    if (lastSyncedQuery.current === queryString) return
+    lastSyncedQuery.current = queryString
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    })
+  }, [currentState, pathname, router])
+
+  useEffect(() => {
+    const queryString = serializeState(stateFromQuery)
+    if (lastSyncedQuery.current === queryString) return
+    form.reset(stateFromQuery)
+    lastSyncedQuery.current = queryString
+  }, [stateFromQuery, form])
 
   const handleCopy = async () => {
     try {
@@ -133,29 +116,39 @@ export function SnippetApp() {
     } catch {}
   }
 
-  const handleReset = () => {
-    setEditorState(DEFAULT_STATE)
+  const handleToggleSelectOutput = () => {
+    if (typeof window === "undefined" || !codeRef.current) return
+    const selection = window.getSelection()
+    if (!selection) return
+
+    if (outputSelected) {
+      selection.removeAllRanges()
+      setOutputSelected(false)
+      return
+    }
+    const range = document.createRange()
+    range.selectNodeContents(codeRef.current)
+    selection.removeAllRanges()
+    selection.addRange(range)
+    setOutputSelected(true)
   }
 
-  const form = useForm<EditorState>({
-    resolver: zodResolver(formSchema),
-    defaultValues: editorState,
-    values: editorState,
-  })
+  const handleReset = () => {
+    form.reset(DEFAULT_STATE)
+  }
 
   const updateField = (field: keyof EditorState, value: string) => {
-    setEditorState((prev) => ({ ...prev, [field]: value }))
     form.setValue(field, value, { shouldDirty: true, shouldTouch: true })
   }
 
   const handleSubmit = (data: EditorState) => {
-    setEditorState(data)
+    form.reset(data)
   }
 
   return (
-    <>
+    <div className="min-h-screen transition-colors">
       <Header />
-      <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-0">
+      <main className="container mx-auto min-h-screen w-full px-4 py-8 sm:px-6 lg:px-0">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardContent className="pb-0">
@@ -168,7 +161,11 @@ export function SnippetApp() {
                     <FormField
                       control={form.control}
                       name="description"
-                      render={({ field }) => (
+                      render={({
+                        field,
+                      }: {
+                        field: ControllerRenderProps<EditorState, "description">
+                      }) => (
                         <FormItem>
                           <FormControl>
                             <Input
@@ -178,6 +175,7 @@ export function SnippetApp() {
                                 updateField("description", event.target.value)
                               }}
                               placeholder="Description…"
+                              className="lg:h-12"
                             />
                           </FormControl>
                           <FormMessage />
@@ -187,7 +185,11 @@ export function SnippetApp() {
                     <FormField
                       control={form.control}
                       name="tabTrigger"
-                      render={({ field }) => (
+                      render={({
+                        field,
+                      }: {
+                        field: ControllerRenderProps<EditorState, "tabTrigger">
+                      }) => (
                         <FormItem>
                           <FormControl>
                             <Input
@@ -197,6 +199,7 @@ export function SnippetApp() {
                                 updateField("tabTrigger", event.target.value)
                               }}
                               placeholder="Tab trigger…"
+                              className="lg:h-12"
                             />
                           </FormControl>
                           <FormMessage />
@@ -207,7 +210,11 @@ export function SnippetApp() {
                   <FormField
                     control={form.control}
                     name="snippet"
-                    render={({ field }) => (
+                    render={({
+                      field,
+                    }: {
+                      field: ControllerRenderProps<EditorState, "snippet">
+                    }) => (
                       <FormItem className="relative">
                         <FormControl>
                           <Textarea
@@ -218,17 +225,17 @@ export function SnippetApp() {
                             }}
                             rows={14}
                             spellCheck={false}
-                            className="h-[350px] resize-none font-mono text-sm"
+                            className="h-[calc(100vh-230px)] resize-none"
                             placeholder="Your snippet…"
                           />
                         </FormControl>
                         <FormMessage />
-                        {editorState.snippet &&
-                          editorState.tabTrigger &&
-                          editorState.description && (
+                        {currentState.snippet &&
+                          currentState.tabTrigger &&
+                          currentState.description && (
                             <div className="absolute right-3 bottom-3">
                               <Button
-                                variant="outline"
+                                variant="destructive"
                                 size="sm"
                                 onClick={handleReset}
                                 aria-label="Reset to defaults"
@@ -241,9 +248,6 @@ export function SnippetApp() {
                       </FormItem>
                     )}
                   />
-                  <div className="sr-only">
-                    <Button type="submit">Save</Button>
-                  </div>
                 </form>
               </Form>
             </CardContent>
@@ -252,21 +256,15 @@ export function SnippetApp() {
             <CardContent className="space-y-4 pb-0">
               <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 {Object.entries(formatDefinitions).map(([key, value]) => {
-                  const active = editorState.format === key
+                  const active = currentState.format === key
                   return (
                     <Button
                       key={key}
                       type="button"
                       variant={active ? "default" : "outline"}
-                      size="sm"
-                      onClick={() =>
-                        setEditorState((prev) => ({
-                          ...prev,
-                          format: key as FormatKey,
-                        }))
-                      }
+                      onClick={() => updateField("format", key as FormatKey)}
                       aria-pressed={active}
-                      className="w-full"
+                      className="w-full lg:h-12"
                     >
                       {value.label}
                     </Button>
@@ -274,8 +272,17 @@ export function SnippetApp() {
                 })}
               </div>
               <div className="border-input relative rounded-lg border">
-                <pre className="no-scrollbar dark:bg-input/30 h-[350px] overflow-y-auto rounded-md bg-transparent p-3 text-xs leading-relaxed">
-                  <code>{output}</code>
+                <pre
+                  className="dark:bg-input/30 h-[calc(100vh-230px)] overflow-y-auto rounded-md bg-transparent p-3"
+                  onClick={handleToggleSelectOutput}
+                  onMouseDown={(event) => {
+                    event.preventDefault()
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <code ref={codeRef}>{output}</code>
                 </pre>
                 <div className="absolute right-2 bottom-2">
                   <Button
@@ -302,6 +309,6 @@ export function SnippetApp() {
         </div>
       </main>
       <Footer />
-    </>
+    </div>
   )
 }

@@ -1,25 +1,25 @@
-import { ClipboardCheck, Download, FileJson, Zap } from "lucide-react"
+import { ClipboardCheck, FileJson, FileText, Zap } from "lucide-react"
 
 const FEATURES = [
   {
     icon: FileJson,
-    title: "Matches official formats",
-    copy: "Exports the exact snippet structure for VS Code, Sublime Text, Atom, and Zed.",
+    title: "Format-Perfect Exports",
+    copy: "Outputs schema-accurate snippets for VS Code, Sublime Text, Atom, and Zed.",
   },
   {
     icon: Zap,
-    title: "Live preview & validation",
-    copy: "See the final output as you type with debounced updates and safe defaults.",
+    title: "Live Preview & Validation",
+    copy: "See the final snippet as you type with sane defaults and guardrails.",
   },
   {
     icon: ClipboardCheck,
-    title: "One-click copy",
-    copy: "Copy clean, ready-to-paste snippets with clear filename guidance.",
+    title: "Copy Clean Snippets",
+    copy: "One click to copy a clean snippet or hand it off without extra editing.",
   },
   {
-    icon: Download,
-    title: "Download-ready files",
-    copy: "Instantly download with the correct extension so you can drop it into your editor.",
+    icon: FileText,
+    title: "Editor-Correct Filenames",
+    copy: "Get the exact filename and extension guidance for each supported editor.",
   },
 ]
 

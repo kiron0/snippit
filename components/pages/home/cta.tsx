@@ -12,20 +12,20 @@ export function CtaSection() {
 
   return (
     <section className="py-16">
-      <div className="bg-primary dark:bg-muted rounded-3xl border border-white/20 px-8 py-12 text-white shadow-lg sm:px-12 dark:border-white/10">
+      <div className="group relative overflow-hidden rounded-3xl border border-zinc-200 bg-linear-to-br from-white to-zinc-50 px-8 py-12 text-zinc-900 shadow-lg ring-1 ring-black/5 transition-all hover:-translate-y-1 hover:shadow-2xl sm:px-12 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950 dark:text-zinc-100 dark:ring-white/5">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-4">
-            <div className="bg-background/20 inline-flex items-center gap-2 rounded-full border border-white/40 px-4 py-1 text-xs font-semibold tracking-[0.3em] text-white uppercase">
+            <div className="bg-muted text-muted-foreground inline-flex items-center gap-2 rounded-full border border-white/40 px-4 py-1 text-center text-xs font-semibold tracking-[0.3em] uppercase">
               <Sparkles className="h-3.5 w-3.5" />
-              Ready in seconds
+              Built with the features
             </div>
             <div className="space-y-3">
               <h2 className="text-3xl leading-tight font-semibold sm:text-4xl">
-                Ready to ship your snippet?
+                Ship production-ready snippets faster
               </h2>
               <p className="text-lg">
-                Pick a preset, tweak the body, and copy or download with the
-                correct filename for your editor.
+                Generate with live preview, validation, and filename guidance so
+                your team never has to guess formats again.
               </p>
             </div>
           </div>
@@ -33,7 +33,7 @@ export function CtaSection() {
             <Link
               href="/generate"
               className={buttonVariants({
-                variant: "secondary",
+                variant: "default",
                 size: "lg",
               })}
             >
@@ -47,10 +47,8 @@ export function CtaSection() {
               onClick={() => handleSmoothScroll("features")}
               aria-label="View features"
               className={buttonVariants({
-                variant: "ghost",
+                variant: "outline",
                 size: "lg",
-                className:
-                  "w-full border border-white/40 text-white hover:bg-white/20 hover:text-white sm:w-auto",
               })}
             >
               View features

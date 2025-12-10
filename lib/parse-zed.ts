@@ -1,6 +1,10 @@
 import { html } from "common-tags"
 
-const parseZed = (description: string, tabtrigger: string, snippet: string) => {
+export function parseZed(
+  description: string,
+  tabTrigger: string,
+  snippet: string
+) {
   const separatedSnippet = snippet
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"')
@@ -10,16 +14,8 @@ const parseZed = (description: string, tabtrigger: string, snippet: string) => {
   const newSnippet = separatedSnippet.map((line, index) => {
     return index === separatedSnippetLength - 1 ? `"${line}"` : `"${line}",`
   })
-  // prettier-ignore
   return html`
-    "${description}": {
-      "prefix": "${tabtrigger}",
-      "body": [
-        ${newSnippet.join('\n')}
-      ],
-      "description": "${description}"
-    }
-  `;
+    "${description}": { "prefix": "${tabTrigger}", "body": [
+    ${newSnippet.join("\n")} ], "description": "${description}" }
+  `
 }
-
-export default parseZed

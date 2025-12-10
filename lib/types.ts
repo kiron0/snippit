@@ -1,9 +1,15 @@
-export type FormatType = "minified" | "yaml" | "toml" | "CSV" | "toon"
+export type FormatKey = "vscode" | "sublime" | "atom" | "zed"
 
-export const FORMAT_ORDER: FormatType[] = [
-  "minified",
-  "yaml",
-  "toml",
-  "CSV",
-  "toon",
-]
+export type EditorState = {
+  description: string
+  tabTrigger: string
+  snippet: string
+  format: FormatKey
+}
+
+export const DEFAULT_STATE: EditorState = {
+  description: "",
+  tabTrigger: "",
+  snippet: "",
+  format: "vscode",
+}
