@@ -6,7 +6,7 @@ import { parseSublimeText } from "@/lib/parse-sublime-text"
 import { parseVSCode } from "@/lib/parse-vs-code"
 import { parseZed } from "@/lib/parse-zed"
 
-import { EditorState, FormatKey } from "../types"
+import { EditorState, FormatKey } from "./types"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

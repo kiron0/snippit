@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, Clipboard, RefreshCw } from "lucide-react"
+import { Check, Clipboard, Loader2, RefreshCw } from "lucide-react"
 import { useForm, useWatch, type ControllerRenderProps } from "react-hook-form"
 
 import { formSchema } from "@/lib/schema"
@@ -24,7 +24,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Footer } from "../home/footer"
 import { Header } from "../home/header"
 
-export function SnippetApp() {
+function SnippetAppSuspense() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -310,5 +310,20 @@ export function SnippetApp() {
       </main>
       <Footer />
     </div>
+  )
+}
+
+export function SnippetApp() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center gap-2 text-sm">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Loading…
+        </div>
+      }
+    >
+      <SnippetAppSuspense />
+    </Suspense>
   )
 }
