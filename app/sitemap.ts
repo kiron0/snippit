@@ -1,0 +1,21 @@
+import { MetadataRoute } from "next"
+import { config } from "@/config"
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = config.url
+
+  return [
+    {
+      url: baseUrl,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 1,
+    },
+    {
+      url: `${baseUrl}/analyze`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+  ]
+}
