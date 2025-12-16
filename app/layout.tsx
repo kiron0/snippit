@@ -30,30 +30,23 @@ export function generateMetadata(): Metadata {
     },
     description: config.description,
     keywords: config.keywords,
-    authors: [config.author],
-    creator: config.author.name,
-    publisher: config.author.name,
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
+    authors: [
+      {
+        name: config.author.name,
+        url: config.author.url,
       },
-    },
+    ],
+    creator: config.author.name,
     openGraph: {
       type: "website",
       locale: "en_US",
       url: config.url,
-      siteName: config.name,
-      title: `${config.name} - ${config.slogan}`,
+      title: config.name,
       description: config.description,
+      siteName: config.name,
       images: [
         {
-          url: config.ogImage,
+          url: new URL(config.ogImage, config.url),
           width: 1200,
           height: 630,
           alt: config.name,
@@ -62,30 +55,17 @@ export function generateMetadata(): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${config.name} - ${config.slogan}`,
+      title: config.name,
       description: config.description,
-      images: [config.ogImage],
-      creator: config.author.name,
+      images: [new URL(config.ogImage, config.url)],
+      creator: config.author.twitter,
     },
     icons: {
-      icon: [
-        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-        { url: "/favicon.ico", sizes: "any" },
-      ],
-      apple: [
-        { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-      ],
+      icon: "/favicon.ico",
+      shortcut: "/favicon-16x16.png",
+      apple: "/apple-touch-icon.png",
     },
-    alternates: {
-      canonical: config.url,
-    },
-    formatDetection: {
-      email: false,
-      address: false,
-      telephone: false,
-    },
-    verification: {},
+    manifest: `${config.url}/site.webmanifest`,
   }
 }
 
