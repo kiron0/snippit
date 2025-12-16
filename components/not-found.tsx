@@ -32,14 +32,14 @@ export function NotFound() {
           Go home
         </Link>
         <Link
-          href="/analyze"
+          href="/generate"
           className={buttonVariants({
             variant: "outline",
             size: "lg",
           })}
         >
           <Braces className="h-4 w-4" />
-          Open analyzer
+          Open generator
         </Link>
       </div>
     </main>

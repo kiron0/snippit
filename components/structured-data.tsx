@@ -75,7 +75,7 @@ export function StructuredData({
             "@type": "SearchAction",
             target: {
               "@type": "EntryPoint",
-              urlTemplate: `${config.url}/analyze?q={search_term_string}`,
+              urlTemplate: `${config.url}/generate?q={search_term_string}`,
             },
             "query-input": "required name=search_term_string",
           },
