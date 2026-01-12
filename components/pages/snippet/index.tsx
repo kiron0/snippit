@@ -97,6 +97,7 @@ function SnippetAppSuspense() {
   )
 
   const codeRef = useRef<HTMLElement | null>(null)
+  const snippetTextareaRef = useRef<HTMLTextAreaElement | null>(null)
   const [outputSelected, setOutputSelected] = useState(false)
   const [copied, setCopied] = useState(false)
   const lastSyncedQuery = useRef<string | null>(null)
@@ -240,6 +241,64 @@ function SnippetAppSuspense() {
     [form]
   )
 
+  const getNextPlaceholderNumber = useCallback((text: string): number => {
+    const placeholderRegex = /\$\{(\d+)(?::[^}]*)?\}/g
+    const matches = Array.from(text.matchAll(placeholderRegex))
+    const usedNumbers = new Set(matches.map((match) => parseInt(match[1], 10)))
+    let nextNumber = 1
+    while (usedNumbers.has(nextNumber)) {
+      nextNumber++
+    }
+    return nextNumber
+  }, [])
+
+  const handleInsertPlaceholder = useCallback(
+    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      const textarea = event.currentTarget
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const selectedText = textarea.value.substring(start, end)
+      const currentValue = textarea.value
+
+      const placeholderNumber = getNextPlaceholderNumber(currentValue)
+
+      const defaultValue = selectedText.trim() || "example"
+      const placeholder = `\${${placeholderNumber}:${defaultValue}}`
+
+      const newValue =
+        currentValue.substring(0, start) +
+        placeholder +
+        currentValue.substring(end)
+
+      form.setValue("snippet", newValue, {
+        shouldDirty: true,
+        shouldTouch: true,
+      })
+
+      setTimeout(() => {
+        if (snippetTextareaRef.current) {
+          const newCursorPos = start + placeholder.length
+          snippetTextareaRef.current.setSelectionRange(
+            newCursorPos,
+            newCursorPos
+          )
+          snippetTextareaRef.current.focus()
+        }
+      }, 0)
+    },
+    [form, getNextPlaceholderNumber]
+  )
+
+  const handleSnippetKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "i") {
+        event.preventDefault()
+        handleInsertPlaceholder(event)
+      }
+    },
+    [handleInsertPlaceholder]
+  )
+
   return (
     <div className="min-h-screen transition-colors">
       <Header />
@@ -316,6 +375,10 @@ function SnippetAppSuspense() {
                         <FormControl>
                           <Textarea
                             {...field}
+                            ref={(e) => {
+                              field.ref(e)
+                              snippetTextareaRef.current = e
+                            }}
                             onChange={(event) => {
                               const value = event.target.value.slice(
                                 0,
@@ -323,6 +386,7 @@ function SnippetAppSuspense() {
                               )
                               field.onChange(value)
                             }}
+                            onKeyDown={handleSnippetKeyDown}
                             maxLength={MAX_SNIPPET_LENGTH}
                             rows={14}
                             spellCheck={false}
