@@ -6,8 +6,9 @@ export function parseVSCode(
   snippet: string
 ) {
   const separatedSnippet = snippet
-    .replace(/\\/g, "\\\\")
+    .replace(/\\(?![btnr])/g, "\\\\")
     .replace(/"/g, '\\"')
+    .replace(/\$/g, "\\\\$")
     .split("\n")
   const separatedSnippetLength = separatedSnippet.length
 

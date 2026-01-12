@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
 import { parseAtom } from "@/lib/parse-atom"
+import { parseJupyter } from "@/lib/parse-jupyter"
 import { parseSublimeText } from "@/lib/parse-sublime-text"
 import { parseVSCode } from "@/lib/parse-vs-code"
 import { parseZed } from "@/lib/parse-zed"
@@ -72,5 +73,11 @@ export const formatDefinitions: Record<
           parseZed(state.description, state.tabTrigger, state.snippet)
         )
       ),
+  },
+  jupyter: {
+    label: "Jupyter",
+    extension: "json",
+    build: (state) =>
+      parseJupyter(state.description, state.tabTrigger, state.snippet),
   },
 }

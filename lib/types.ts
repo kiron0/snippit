@@ -1,15 +1,16 @@
-export type FormatKey = "vscode" | "sublime" | "atom" | "zed"
+import { FormValues } from "./schema"
 
-export type EditorState = {
-  description: string
-  tabTrigger: string
-  snippet: string
-  format: FormatKey
+export enum FormatKey {
+  VSCODE = "vscode",
+  SUBLIME = "sublime",
+  ATOM = "atom",
+  ZED = "zed",
+  JUPYTER = "jupyter",
 }
 
-export const DEFAULT_STATE: EditorState = {
+export const DEFAULT_STATE: FormValues = {
   description: "",
   tabTrigger: "",
   snippet: "",
-  format: "vscode",
+  format: FormatKey.VSCODE,
 }

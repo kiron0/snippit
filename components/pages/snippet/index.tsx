@@ -4,10 +4,10 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Clipboard, Loader2, RefreshCw } from "lucide-react"
-import { useForm, useWatch, type ControllerRenderProps } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 
-import { formSchema } from "@/lib/schema"
-import { DEFAULT_STATE, EditorState, FormatKey } from "@/lib/types"
+import { formSchema, FormValues } from "@/lib/schema"
+import { DEFAULT_STATE, FormatKey } from "@/lib/types"
 import { formatDefinitions } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -29,7 +29,7 @@ function SnippetAppSuspense() {
   const router = useRouter()
   const pathname = usePathname()
 
-  const stateFromQuery = useMemo<EditorState>(() => {
+  const stateFromQuery = useMemo<FormValues>(() => {
     const params = searchParams
     if (!params) return DEFAULT_STATE
 
@@ -38,12 +38,13 @@ function SnippetAppSuspense() {
     const tabTriggerParam = params.get("tabTrigger")
     const snippetParam = params.get("snippet")
 
-    const next: EditorState = { ...DEFAULT_STATE }
+    const next: FormValues = { ...DEFAULT_STATE }
     if (
-      formatParam === "vscode" ||
-      formatParam === "sublime" ||
-      formatParam === "atom" ||
-      formatParam === "zed"
+      formatParam === FormatKey.VSCODE ||
+      formatParam === FormatKey.SUBLIME ||
+      formatParam === FormatKey.ATOM ||
+      formatParam === FormatKey.ZED ||
+      formatParam === FormatKey.JUPYTER
     ) {
       next.format = formatParam
     }
@@ -53,7 +54,7 @@ function SnippetAppSuspense() {
     return next
   }, [searchParams])
 
-  const form = useForm<EditorState>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: stateFromQuery,
   })
@@ -63,12 +64,12 @@ function SnippetAppSuspense() {
   const snippet = useWatch({ control: form.control, name: "snippet" })
   const format = useWatch({ control: form.control, name: "format" })
 
-  const currentState = useMemo<EditorState>(
+  const currentState = useMemo<FormValues>(
     () => ({
-      description: description ?? "",
-      tabTrigger: tabTrigger ?? "",
-      snippet: snippet ?? "",
-      format: format ?? "vscode",
+      description: description || "",
+      tabTrigger: tabTrigger || "",
+      snippet: snippet || "",
+      format: format || FormatKey.VSCODE,
     }),
     [description, tabTrigger, snippet, format]
   )
@@ -83,7 +84,7 @@ function SnippetAppSuspense() {
   const [copied, setCopied] = useState(false)
   const lastSyncedQuery = useRef<string | null>(null)
 
-  const serializeState = (state: EditorState) => {
+  const serializeState = (state: FormValues) => {
     const params = new URLSearchParams()
     if (state.description) params.set("description", state.description)
     if (state.tabTrigger) params.set("tabTrigger", state.tabTrigger)
@@ -137,11 +138,11 @@ function SnippetAppSuspense() {
     form.reset(DEFAULT_STATE)
   }
 
-  const updateField = (field: keyof EditorState, value: string) => {
+  const updateField = (field: keyof FormValues, value: string) => {
     form.setValue(field, value, { shouldDirty: true, shouldTouch: true })
   }
 
-  const handleSubmit = (data: EditorState) => {
+  const handleSubmit = (data: FormValues) => {
     form.reset(data)
   }
 
@@ -161,11 +162,7 @@ function SnippetAppSuspense() {
                     <FormField
                       control={form.control}
                       name="description"
-                      render={({
-                        field,
-                      }: {
-                        field: ControllerRenderProps<EditorState, "description">
-                      }) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormControl>
                             <Input
@@ -185,11 +182,7 @@ function SnippetAppSuspense() {
                     <FormField
                       control={form.control}
                       name="tabTrigger"
-                      render={({
-                        field,
-                      }: {
-                        field: ControllerRenderProps<EditorState, "tabTrigger">
-                      }) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormControl>
                             <Input
@@ -210,11 +203,7 @@ function SnippetAppSuspense() {
                   <FormField
                     control={form.control}
                     name="snippet"
-                    render={({
-                      field,
-                    }: {
-                      field: ControllerRenderProps<EditorState, "snippet">
-                    }) => (
+                    render={({ field }) => (
                       <FormItem className="relative">
                         <FormControl>
                           <Textarea
@@ -262,7 +251,7 @@ function SnippetAppSuspense() {
                       key={key}
                       type="button"
                       variant={active ? "default" : "outline"}
-                      onClick={() => updateField("format", key as FormatKey)}
+                      onClick={() => updateField("format", key)}
                       aria-pressed={active}
                       className="w-full lg:h-12"
                     >
