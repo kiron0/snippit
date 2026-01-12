@@ -47,7 +47,13 @@ export const formatDefinitions: Record<
     build: (values) =>
       formatJsonString(
         wrapWithBraces(
-          parseVSCode(values.description, values.tabTrigger, values.snippet)
+          parseVSCode(
+            values.description,
+            values.tabTrigger,
+            values.snippet,
+            values.scope,
+            values.isFileTemplate
+          )
         )
       ),
   },

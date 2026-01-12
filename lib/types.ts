@@ -13,4 +13,6 @@ export const DEFAULT_STATE: FormValues = {
   tabTrigger: "",
   snippet: "",
   format: FormatKey.VSCODE,
+  scope: undefined,
+  isFileTemplate: undefined,
 }
