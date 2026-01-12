@@ -1,12 +1,25 @@
 "use client"
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react"
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Clipboard, Loader2, RefreshCw } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
 
-import { formSchema, FormValues } from "@/lib/schema"
+import {
+  formSchema,
+  FormValues,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_SNIPPET_LENGTH,
+  MAX_TAB_TRIGGER_LENGTH,
+} from "@/lib/schema"
 import { DEFAULT_STATE, FormatKey } from "@/lib/types"
 import { formatDefinitions } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -48,9 +61,12 @@ function SnippetAppSuspense() {
     ) {
       next.format = formatParam
     }
-    if (descriptionParam !== null) next.description = descriptionParam
-    if (tabTriggerParam !== null) next.tabTrigger = tabTriggerParam
-    if (snippetParam !== null) next.snippet = snippetParam
+    if (descriptionParam !== null)
+      next.description = descriptionParam.slice(0, MAX_DESCRIPTION_LENGTH)
+    if (tabTriggerParam !== null)
+      next.tabTrigger = tabTriggerParam.slice(0, MAX_TAB_TRIGGER_LENGTH)
+    if (snippetParam !== null)
+      next.snippet = snippetParam.slice(0, MAX_SNIPPET_LENGTH)
     return next
   }, [searchParams])
 
@@ -79,19 +95,37 @@ function SnippetAppSuspense() {
     [currentState]
   )
 
-  const codeRef = useRef<HTMLElement>(null)
+  const codeRef = useRef<HTMLElement | null>(null)
   const [outputSelected, setOutputSelected] = useState(false)
   const [copied, setCopied] = useState(false)
   const lastSyncedQuery = useRef<string | null>(null)
+  const copyTimeoutRef = useRef<number | null>(null)
 
-  const serializeState = (state: FormValues) => {
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current)
+      }
+    }
+  }, [])
+
+  const serializeState = useCallback((state: FormValues) => {
     const params = new URLSearchParams()
-    if (state.description) params.set("description", state.description)
-    if (state.tabTrigger) params.set("tabTrigger", state.tabTrigger)
-    if (state.snippet) params.set("snippet", state.snippet)
+    if (state.description)
+      params.set(
+        "description",
+        state.description.slice(0, MAX_DESCRIPTION_LENGTH)
+      )
+    if (state.tabTrigger)
+      params.set(
+        "tabTrigger",
+        state.tabTrigger.slice(0, MAX_TAB_TRIGGER_LENGTH)
+      )
+    if (state.snippet)
+      params.set("snippet", state.snippet.slice(0, MAX_SNIPPET_LENGTH))
     params.set("format", state.format)
     return params.toString()
-  }
+  }, [])
 
   useEffect(() => {
     const queryString = serializeState(currentState)
@@ -100,24 +134,47 @@ function SnippetAppSuspense() {
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
       scroll: false,
     })
-  }, [currentState, pathname, router])
+  }, [currentState, pathname, router, serializeState])
 
   useEffect(() => {
     const queryString = serializeState(stateFromQuery)
     if (lastSyncedQuery.current === queryString) return
     form.reset(stateFromQuery)
     lastSyncedQuery.current = queryString
-  }, [stateFromQuery, form])
+  }, [stateFromQuery, form, serializeState])
 
-  const handleCopy = async () => {
+  const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(output)
       setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {}
-  }
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current)
+      }
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopied(false)
+        copyTimeoutRef.current = null
+      }, 1600)
+    } catch {
+      try {
+        const ta = document.createElement("textarea")
+        ta.value = output
+        document.body.appendChild(ta)
+        ta.select()
+        document.execCommand("copy")
+        document.body.removeChild(ta)
+        setCopied(true)
+        if (copyTimeoutRef.current !== null) {
+          clearTimeout(copyTimeoutRef.current)
+        }
+        copyTimeoutRef.current = window.setTimeout(() => {
+          setCopied(false)
+          copyTimeoutRef.current = null
+        }, 1600)
+      } catch {}
+    }
+  }, [output])
 
-  const handleToggleSelectOutput = () => {
+  const handleToggleSelectOutput = useCallback(() => {
     if (typeof window === "undefined" || !codeRef.current) return
     const selection = window.getSelection()
     if (!selection) return
@@ -132,19 +189,48 @@ function SnippetAppSuspense() {
     selection.removeAllRanges()
     selection.addRange(range)
     setOutputSelected(true)
-  }
+  }, [outputSelected])
 
-  const handleReset = () => {
+  useEffect(() => {
+    const onSelectionChange = () => {
+      const sel = window.getSelection()
+      if (!sel || sel.rangeCount === 0) {
+        setOutputSelected(false)
+        return
+      }
+      if (!codeRef.current) {
+        setOutputSelected(false)
+        return
+      }
+      const range = sel.getRangeAt(0)
+      if (range.intersectsNode && range.intersectsNode(codeRef.current)) {
+        setOutputSelected(true)
+      } else {
+        setOutputSelected(false)
+      }
+    }
+    document.addEventListener("selectionchange", onSelectionChange)
+    return () =>
+      document.removeEventListener("selectionchange", onSelectionChange)
+  }, [])
+
+  const handleReset = useCallback(() => {
     form.reset(DEFAULT_STATE)
-  }
+  }, [form])
 
-  const updateField = (field: keyof FormValues, value: string) => {
-    form.setValue(field, value, { shouldDirty: true, shouldTouch: true })
-  }
+  const updateField = useCallback(
+    (field: keyof FormValues, value: string) => {
+      form.setValue(field, value, { shouldDirty: true, shouldTouch: true })
+    },
+    [form]
+  )
 
-  const handleSubmit = (data: FormValues) => {
-    form.reset(data)
-  }
+  const handleSubmit = useCallback(
+    (data: FormValues) => {
+      form.reset(data)
+    },
+    [form]
+  )
 
   return (
     <div className="min-h-screen transition-colors">
@@ -168,14 +254,21 @@ function SnippetAppSuspense() {
                             <Input
                               {...field}
                               onChange={(event) => {
-                                field.onChange(event)
-                                updateField("description", event.target.value)
+                                const value = event.target.value.slice(
+                                  0,
+                                  MAX_DESCRIPTION_LENGTH
+                                )
+                                field.onChange(value)
                               }}
+                              maxLength={MAX_DESCRIPTION_LENGTH}
                               placeholder="Description…"
                               className="lg:h-12"
                             />
                           </FormControl>
                           <FormMessage />
+                          <div className="text-muted-foreground text-right text-xs">
+                            {field.value?.length ?? 0}/{MAX_DESCRIPTION_LENGTH}
+                          </div>
                         </FormItem>
                       )}
                     />
@@ -188,14 +281,21 @@ function SnippetAppSuspense() {
                             <Input
                               {...field}
                               onChange={(event) => {
-                                field.onChange(event)
-                                updateField("tabTrigger", event.target.value)
+                                const value = event.target.value.slice(
+                                  0,
+                                  MAX_TAB_TRIGGER_LENGTH
+                                )
+                                field.onChange(value)
                               }}
+                              maxLength={MAX_TAB_TRIGGER_LENGTH}
                               placeholder="Tab trigger…"
                               className="lg:h-12"
                             />
                           </FormControl>
                           <FormMessage />
+                          <div className="text-muted-foreground text-right text-xs">
+                            {field.value?.length ?? 0}/{MAX_TAB_TRIGGER_LENGTH}
+                          </div>
                         </FormItem>
                       )}
                     />
@@ -209,21 +309,29 @@ function SnippetAppSuspense() {
                           <Textarea
                             {...field}
                             onChange={(event) => {
-                              field.onChange(event)
-                              updateField("snippet", event.target.value)
+                              const value = event.target.value.slice(
+                                0,
+                                MAX_SNIPPET_LENGTH
+                              )
+                              field.onChange(value)
                             }}
+                            maxLength={MAX_SNIPPET_LENGTH}
                             rows={14}
                             spellCheck={false}
-                            className="h-[calc(100vh-230px)] resize-none"
+                            className="h-[calc(100vh-250px)] resize-none"
                             placeholder="Your snippet…"
                           />
                         </FormControl>
                         <FormMessage />
-                        {currentState.snippet &&
-                          currentState.tabTrigger &&
-                          currentState.description && (
-                            <div className="absolute right-3 bottom-3">
+                        <div className="absolute right-3 bottom-3 flex flex-col items-center gap-2">
+                          <div className="text-muted-foreground text-xs">
+                            {field.value?.length ?? 0}/{MAX_SNIPPET_LENGTH}
+                          </div>
+                          {currentState.snippet &&
+                            currentState.tabTrigger &&
+                            currentState.description && (
                               <Button
+                                type="button"
                                 variant="destructive"
                                 size="sm"
                                 onClick={handleReset}
@@ -232,8 +340,8 @@ function SnippetAppSuspense() {
                                 <RefreshCw className="h-4 w-4" />
                                 Reset
                               </Button>
-                            </div>
-                          )}
+                            )}
+                        </div>
                       </FormItem>
                     )}
                   />
@@ -241,9 +349,10 @@ function SnippetAppSuspense() {
               </Form>
             </CardContent>
           </Card>
+
           <Card>
             <CardContent className="space-y-4 pb-0">
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-5">
                 {Object.entries(formatDefinitions).map(([key, value]) => {
                   const active = currentState.format === key
                   return (
@@ -260,6 +369,7 @@ function SnippetAppSuspense() {
                   )
                 })}
               </div>
+
               <div className="border-input relative rounded-lg border">
                 <pre
                   className="dark:bg-input/30 h-[calc(100vh-230px)] overflow-y-auto rounded-md bg-transparent p-3"
@@ -273,6 +383,7 @@ function SnippetAppSuspense() {
                 >
                   <code ref={codeRef}>{output}</code>
                 </pre>
+
                 <div className="absolute right-2 bottom-2">
                   <Button
                     variant="outline"
