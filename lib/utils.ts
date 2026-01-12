@@ -7,7 +7,8 @@ import { parseSublimeText } from "@/lib/parse-sublime-text"
 import { parseVSCode } from "@/lib/parse-vs-code"
 import { parseZed } from "@/lib/parse-zed"
 
-import { EditorState, FormatKey } from "./types"
+import { FormValues } from "./schema"
+import { FormatKey } from "./types"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -38,46 +39,46 @@ function formatJsonString(content: string) {
 
 export const formatDefinitions: Record<
   FormatKey,
-  { label: string; extension: string; build: (state: EditorState) => string }
+  { label: string; extension: string; build: (values: FormValues) => string }
 > = {
   vscode: {
     label: "VS Code",
     extension: "code-snippets",
-    build: (state) =>
+    build: (values) =>
       formatJsonString(
         wrapWithBraces(
-          parseVSCode(state.description, state.tabTrigger, state.snippet)
+          parseVSCode(values.description, values.tabTrigger, values.snippet)
         )
       ),
   },
   sublime: {
     label: "Sublime Text",
     extension: "sublime-snippet",
-    build: (state) =>
-      parseSublimeText(state.description, state.tabTrigger, state.snippet),
+    build: (values) =>
+      parseSublimeText(values.description, values.tabTrigger, values.snippet),
   },
   atom: {
     label: "Atom",
     extension: "cson",
-    build: (state) =>
+    build: (values) =>
       wrapWithScope(
-        parseAtom(state.description, state.tabTrigger, state.snippet)
+        parseAtom(values.description, values.tabTrigger, values.snippet)
       ),
   },
   zed: {
     label: "Zed",
     extension: "json",
-    build: (state) =>
+    build: (values) =>
       formatJsonString(
         wrapWithBraces(
-          parseZed(state.description, state.tabTrigger, state.snippet)
+          parseZed(values.description, values.tabTrigger, values.snippet)
         )
       ),
   },
   jupyter: {
     label: "Jupyter",
     extension: "json",
-    build: (state) =>
-      parseJupyter(state.description, state.tabTrigger, state.snippet),
+    build: (values) =>
+      parseJupyter(values.description, values.tabTrigger, values.snippet),
   },
 }

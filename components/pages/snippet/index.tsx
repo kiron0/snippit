@@ -36,6 +36,7 @@ import { Textarea } from "@/components/ui/textarea"
 
 import { Footer } from "../home/footer"
 import { Header } from "../home/header"
+import { PasteSnippetDialog } from "./paste-snippet-dialog"
 
 function SnippetAppSuspense() {
   const searchParams = useSearchParams()
@@ -232,6 +233,13 @@ function SnippetAppSuspense() {
     [form]
   )
 
+  const handlePasteSnippet = useCallback(
+    (data: FormValues) => {
+      form.reset(data)
+    },
+    [form]
+  )
+
   return (
     <div className="min-h-screen transition-colors">
       <Header />
@@ -371,6 +379,9 @@ function SnippetAppSuspense() {
               </div>
 
               <div className="border-input relative rounded-lg border">
+                <div className="absolute top-2 right-2 z-10">
+                  <PasteSnippetDialog onParse={handlePasteSnippet} />
+                </div>
                 <pre
                   className="dark:bg-input/30 h-[calc(100vh-230px)] overflow-y-auto rounded-md bg-transparent p-3"
                   onClick={handleToggleSelectOutput}
