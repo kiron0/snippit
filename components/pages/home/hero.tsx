@@ -31,20 +31,19 @@ export function HeroSection() {
               variant="outline"
               className="bg-background text-muted-foreground mb-6 rounded-full px-3 py-1 text-xs font-medium"
             >
-              <Sparkles className="mr-2 h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5" />
               Built for snippet authors
             </Badge>
           </ScrollReveal>
           <ScrollReveal delay={0.06} y={18}>
             <h1 className="max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl">
-              Generate editor-perfect snippets
-              <span className="text-primary"> without guessing formats</span>
+              Build clean snippets <br />
+              <span className="text-primary"> for every editor</span>
             </h1>
           </ScrollReveal>
           <ScrollReveal delay={0.12} y={18} className="max-w-2xl">
             <p className="text-muted-foreground mt-6 text-base leading-relaxed sm:text-lg">
-              Export schema-accurate snippets for every supported editor, with
-              live preview, validation, and filename guidance built in.
+              Write once. Preview live. Export right format fast.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.18} y={18} className="w-full sm:w-auto">
@@ -54,7 +53,6 @@ export function HeroSection() {
                 className={buttonVariants({
                   variant: "default",
                   size: "lg",
-                  className: "w-full sm:w-auto",
                 })}
               >
                 Open generator
@@ -68,7 +66,6 @@ export function HeroSection() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "lg",
-                  className: "w-full sm:w-auto",
                 })}
               >
                 Explore features
@@ -79,13 +76,11 @@ export function HeroSection() {
             <div className="text-muted-foreground mt-6 flex flex-col items-center gap-3 text-sm sm:flex-row">
               <div className="bg-muted flex h-9 items-center rounded-full px-4">
                 <div className="mr-2 flex h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                <span className="text-foreground">
-                  Live preview + schema validation
-                </span>
+                <span className="text-foreground">Live preview + validation</span>
               </div>
               <span className="text-border hidden sm:inline">•</span>
               <p className="text-muted-foreground text-xs">
-                Correct filenames for every editor
+                Right filename, every time
               </p>
             </div>
           </ScrollReveal>
