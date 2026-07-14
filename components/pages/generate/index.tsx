@@ -541,7 +541,7 @@ function GenerateSuspense() {
                             maxLength={MAX_SNIPPET_LENGTH}
                             rows={14}
                             spellCheck={false}
-                            className="min-h-80 resize-y font-mono text-sm xl:h-[calc(100vh-420px)] xl:min-h-96"
+                            className="h-80 resize-none font-mono text-sm"
                             placeholder="Paste or write snippet code…"
                           />
                         </FormControl>
@@ -608,7 +608,7 @@ function GenerateSuspense() {
                 className="border-input bg-background relative overflow-hidden rounded-xl border"
               >
                 <pre
-                  className="min-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed sm:p-5 xl:h-[calc(100vh-314px)]"
+                  className="min-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed sm:p-5 xl:h-[calc(100vh-355px)]"
                   onClick={handleToggleSelectOutput}
                   onMouseDown={(event) => {
                     event.preventDefault()
