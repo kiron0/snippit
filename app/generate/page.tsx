@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import { config } from "@/config"
 
-import { SnippetApp } from "@/components/pages/snippet"
+import { Generate } from "@/components/pages/generate"
 
 export const metadata: Metadata = {
   title: "Generate snippets",
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <SnippetApp />
+  return <Generate />
 }

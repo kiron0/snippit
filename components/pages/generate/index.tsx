@@ -42,7 +42,7 @@ import { Footer } from "../home/footer"
 import { Header } from "../home/header"
 import { PasteSnippetDialog } from "./paste-snippet-dialog"
 
-function SnippetAppSuspense() {
+function GenerateSuspense() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -629,7 +629,7 @@ function SnippetAppSuspense() {
   )
 }
 
-export function SnippetApp() {
+export function Generate() {
   return (
     <Suspense
       fallback={
@@ -639,7 +639,7 @@ export function SnippetApp() {
         </div>
       }
     >
-      <SnippetAppSuspense />
+      <GenerateSuspense />
     </Suspense>
   )
 }
