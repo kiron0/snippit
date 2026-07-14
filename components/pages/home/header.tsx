@@ -28,21 +28,21 @@ export function Header() {
         ease: "easeInOut",
       }}
       className={cn(
-        "bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 w-full backdrop-blur",
+        "bg-background/90 sticky top-0 z-50 w-full backdrop-blur-md",
         isMounted && !isAtTop && "border-b"
       )}
     >
-      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-0">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
         >
-          <div className="bg-primary text-primary-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-bold">
+          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
             <Code className="h-4 w-4" />
           </div>
-          <h1 className="truncate text-base font-bold tracking-tight sm:text-xl">
+          <span className="truncate text-base font-semibold tracking-tight sm:text-lg">
             {config.name}
-          </h1>
+          </span>
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />

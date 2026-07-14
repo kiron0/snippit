@@ -11,10 +11,10 @@ export function Home() {
   return (
     <>
       <StructuredData type="WebSite" pageUrl={config.url} />
-      <div className="from-background to-muted/10 min-h-screen bg-linear-to-b">
+      <div className="bg-background min-h-screen">
         <Header />
         <HeroSection />
-        <main className="container mx-auto px-4 sm:px-6 lg:px-0">
+        <main className="mx-auto max-w-7xl px-4 sm:px-6">
           <FeaturesSection />
           <CtaSection />
         </main>

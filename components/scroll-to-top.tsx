@@ -45,7 +45,7 @@ export function ScrollToTop() {
           exit={{ opacity: 0, scale: 0, y: 20 }}
           whileTap={{ scale: 0.95 }}
           onClick={scrollToTop}
-          className="bg-primary text-primary-foreground fixed right-6 bottom-6 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-lg transition-all duration-300 hover:shadow-xl sm:right-8 sm:bottom-8 sm:h-10 sm:w-10"
+          className="bg-primary text-primary-foreground fixed right-6 bottom-6 z-50 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors sm:right-8 sm:bottom-8 sm:h-10 sm:w-10"
         >
           <motion.div
             initial={{ y: 0 }}

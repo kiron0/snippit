@@ -1,18 +1,25 @@
 "use client"
 
 import * as React from "react"
+import { useThemeTransition } from "@/provider/theme-provider"
 import { MoonIcon, SunIcon } from "lucide-react"
-import { useTheme } from "next-themes"
 
 import { useMounted } from "@/hooks/use-mounted"
 
 export function ThemeToggle() {
-  const { setTheme, resolvedTheme } = useTheme()
+  const { toggleTheme } = useThemeTransition()
   const isMounted = useMounted()
 
-  const toggleTheme = React.useCallback(() => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark")
-  }, [resolvedTheme, setTheme])
+  const handleToggle = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      const rect = event.currentTarget.getBoundingClientRect()
+      toggleTheme({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      })
+    },
+    [toggleTheme]
+  )
 
   if (!isMounted) {
     return (
@@ -28,7 +35,7 @@ export function ThemeToggle() {
 
   return (
     <button
-      onClick={toggleTheme}
+      onClick={handleToggle}
       className="text-primary bg-primary/5 hover:bg-primary/10 cursor-pointer rounded-lg p-2 transition-colors"
     >
       <SunIcon className="hidden h-4 w-4 [html.dark_&]:block" />

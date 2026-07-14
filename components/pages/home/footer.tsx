@@ -1,23 +1,30 @@
 import { config } from "@/config"
 import { Code } from "lucide-react"
 
+import { ScrollReveal } from "@/components/scroll-reveal"
+
 export function Footer() {
   return (
-    <footer className="border-muted from-background to-background/60 text-muted-foreground border-t bg-linear-to-b py-16 text-sm dark:border-white/5">
-      <div className="container mx-auto flex flex-col gap-6 px-4 text-center sm:px-6 lg:px-0">
-        <div className="bg-primary text-primary-foreground mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-bold">
-          <Code className="h-5 w-5" />
+    <footer className="text-muted-foreground border-t py-10 text-sm">
+      <ScrollReveal
+        y={12}
+        className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-4 text-center sm:flex-row sm:px-6 sm:text-left"
+      >
+        <div className="flex items-center gap-3">
+          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
+            <Code className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-foreground font-semibold">{config.name}</p>
+            <p className="text-xs">{config.description}</p>
+          </div>
         </div>
-        <p className="dark:text-foreground text-2xl font-semibold text-zinc-900">
-          {config.name}
-        </p>
-        <p className="text-muted-foreground text-sm">{config.description}</p>
-        <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase">
+        <p className="text-muted-foreground text-xs">
           &copy; {new Date().getFullYear()}{" "}
           <span className="text-primary font-bold">{config.name}</span>. All
           rights reserved.
         </p>
-      </div>
+      </ScrollReveal>
     </footer>
   )
 }

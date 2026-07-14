@@ -1,5 +1,7 @@
 import { ClipboardCheck, FileJson, FileText, Zap } from "lucide-react"
 
+import { ScrollReveal } from "@/components/scroll-reveal"
+
 const FEATURES = [
   {
     icon: FileJson,
@@ -25,34 +27,46 @@ const FEATURES = [
 
 export function FeaturesSection() {
   return (
-    <div id="features" className="py-12 sm:py-20">
-      <div className="mb-12 px-4 text-center sm:mb-16">
-        <h2 className="mb-3 text-2xl font-bold text-zinc-900 sm:mb-4 sm:text-3xl md:text-4xl dark:text-zinc-100">
-          Built for snippet authors
-        </h2>
-        <p className="mx-auto max-w-2xl text-base text-zinc-600 sm:text-lg dark:text-zinc-400">
-          Everything you need to generate editor-perfect snippets without
-          touching docs.
-        </p>
+    <section id="features" className="py-20 sm:py-28">
+      <div className="mb-12 sm:mb-16">
+        <ScrollReveal y={12}>
+          <p className="text-primary mb-3 text-sm font-medium">
+            Everything you need
+          </p>
+        </ScrollReveal>
+        <ScrollReveal delay={0.06} y={16}>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            Built for snippet authors
+          </h2>
+        </ScrollReveal>
+        <ScrollReveal delay={0.12} y={16}>
+          <p className="text-muted-foreground mt-4 max-w-2xl text-base sm:text-lg">
+            Everything you need to generate editor-perfect snippets without
+            touching docs.
+          </p>
+        </ScrollReveal>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
-        {FEATURES.map(({ icon: Icon, title, copy }) => (
-          <div
+      <div className="bg-border grid grid-cols-1 gap-px overflow-hidden rounded-2xl border sm:grid-cols-2">
+        {FEATURES.map(({ icon: Icon, title, copy }, index) => (
+          <ScrollReveal
             key={title}
-            className="group relative overflow-hidden rounded-3xl border border-zinc-200 bg-linear-to-br from-white to-zinc-50 p-6 shadow-lg ring-1 ring-black/5 transition-all hover:-translate-y-1 hover:shadow-2xl sm:p-8 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950 dark:ring-white/5"
+            delay={index * 0.07}
+            y={18}
+            className="bg-card"
           >
-            <div className="bg-primary/10 text-primary group-hover:bg-primary/20 group-hover:text-primary mb-6 flex h-12 w-12 items-center justify-center rounded-2xl transition-colors">
-              <Icon className="h-6 w-6" />
+            <div className="p-6 sm:p-8">
+              <div className="bg-primary/10 text-primary mb-6 flex size-10 items-center justify-center rounded-lg">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {copy}
+              </p>
             </div>
-            <h3 className="mb-3 text-xl font-semibold text-zinc-900 dark:text-zinc-100">
-              {title}
-            </h3>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">{copy}</p>
-            <div className="from-primary/10 pointer-events-none absolute inset-x-10 bottom-0 h-20 translate-y-1/2 rounded-full bg-linear-to-r opacity-0 blur-3xl transition group-hover:opacity-60" />
-          </div>
+          </ScrollReveal>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
