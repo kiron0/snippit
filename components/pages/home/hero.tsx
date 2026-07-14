@@ -23,8 +23,17 @@ export function HeroSection() {
   const handleSmoothScroll = useSmoothScroll()
 
   return (
-    <section className="border-b py-20 sm:py-28 lg:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <section className="relative overflow-hidden border-b py-20 sm:py-28 lg:py-32">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,transparent_68%,color-mix(in_oklab,var(--border)_72%,transparent))]" />
+        <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-[65%] rounded-full bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute top-20 left-1/2 h-64 w-64 -translate-x-[5%] rounded-full bg-[color-mix(in_oklab,var(--accent)_24%,transparent)] blur-3xl sm:h-80 sm:w-80" />
+        <div className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(to_right,color-mix(in_oklab,var(--border)_88%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_88%,transparent)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:linear-gradient(to_bottom,white,rgba(255,255,255,0.2))]" />
+      </div>
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
           <ScrollReveal y={14}>
             <Badge

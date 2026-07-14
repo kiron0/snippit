@@ -1,35 +1,34 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { config } from "@/config"
 import { Code } from "lucide-react"
-import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
-import { useMounted } from "@/hooks/use-mounted"
-import { useScrollDirection } from "@/hooks/use-scroll-direction"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export function Header() {
-  const isMounted = useMounted()
-  const { scrollDirection, isAtTop } = useScrollDirection()
+  const [isAtTop, setIsAtTop] = useState(true)
 
-  const shouldShowNavbar =
-    isAtTop || scrollDirection === "up" || scrollDirection === null
+  useEffect(() => {
+    const onScroll = () => {
+      setIsAtTop(window.scrollY === 0)
+    }
+
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   return (
-    <motion.nav
-      initial={{ y: 0 }}
-      animate={{
-        y: shouldShowNavbar ? 0 : -100,
-      }}
-      transition={{
-        duration: 0.3,
-        ease: "easeInOut",
-      }}
+    <nav
       className={cn(
-        "bg-background/90 sticky top-0 z-50 w-full backdrop-blur-md",
-        isMounted && !isAtTop && "border-b"
+        "top-0 z-50 w-full transition-colors",
+        isAtTop
+          ? "absolute left-0 bg-transparent"
+          : "fixed left-0 border-b bg-background/65 backdrop-blur-md"
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -48,6 +47,6 @@ export function Header() {
           <ThemeToggle />
         </div>
       </div>
-    </motion.nav>
+    </nav>
   )
 }
