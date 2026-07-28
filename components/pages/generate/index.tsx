@@ -23,7 +23,7 @@ import {
   MAX_TAB_TRIGGER_LENGTH,
 } from "@/lib/schema"
 import { DEFAULT_STATE, FormatKey } from "@/lib/types"
-import { cn, formatDefinitions } from "@/lib/utils"
+import { formatDefinitions } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -489,15 +489,9 @@ function GenerateSuspense() {
                       control={form.control}
                       name="isFileTemplate"
                       render={({ field }) => (
-                        <FormItem
-                          className={cn(
-                            "group from-primary/[0.08] via-background to-background hover:border-primary/30 relative col-span-full overflow-hidden rounded-xl border bg-gradient-to-br shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md",
-                            field.value &&
-                              "border-primary/45 shadow-[0_12px_36px_-20px_color-mix(in_oklab,var(--primary)_70%,transparent)]"
-                          )}
-                        >
+                        <FormItem className="bg-background col-span-full overflow-hidden rounded-xl border">
                           <FormLabel className="flex w-full cursor-pointer items-center gap-3 p-4 sm:gap-4 sm:p-5">
-                            <span className="bg-primary/10 text-primary ring-primary/15 group-hover:bg-primary/15 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors">
+                            <span className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg border">
                               <FilePlus2 className="size-5" />
                             </span>
                             <span className="min-w-0 flex-1 space-y-1">
@@ -516,7 +510,7 @@ function GenerateSuspense() {
                             </span>
                             <FormControl>
                               <Checkbox
-                                className="size-5 rounded-md shadow-sm"
+                                className="size-5 rounded-md"
                                 checked={field.value ?? false}
                                 onCheckedChange={(checked) =>
                                   field.onChange(
@@ -626,7 +620,7 @@ function GenerateSuspense() {
                 className="border-input bg-background relative overflow-hidden rounded-xl border"
               >
                 <pre
-                  className="min-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed sm:p-5 xl:h-[calc(100vh-355px)]"
+                  className="min-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed sm:p-5 xl:h-[calc(100vh-255px)]"
                   onClick={handleToggleSelectOutput}
                   onMouseDown={(event) => {
                     event.preventDefault()
