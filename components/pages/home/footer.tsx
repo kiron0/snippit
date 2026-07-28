@@ -14,7 +14,7 @@ export function Footer() {
           <BrandIcon />
           <div className="text-center sm:text-left">
             <p className="text-foreground font-semibold">{config.name}</p>
-            <p className="text-xs">{config.description}</p>
+            <p className="text-xs">{config.slogan}</p>
           </div>
         </div>
         <p className="text-muted-foreground text-xs">

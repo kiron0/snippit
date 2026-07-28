@@ -46,6 +46,8 @@ export function CtaSection() {
               className={buttonVariants({
                 variant: "default",
                 size: "lg",
+                className:
+                  "shadow-[0_0_28px_color-mix(in_oklab,var(--primary)_60%,transparent)] transition-[color,background-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_0_40px_color-mix(in_oklab,var(--primary)_80%,transparent)]",
               })}
             >
               Open generator

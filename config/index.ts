@@ -2,8 +2,7 @@ const name = "Snippit"
 
 export const config = {
   name,
-  slogan:
-    "Create, preview, and copy snippets for VS Code, Sublime Text, Atom, and Zed with live updates.",
+  slogan: "Write once. Export snippets to every editor.",
   description:
     "Create, preview, and copy snippets for VS Code, Sublime Text, Atom, and Zed with live updates.",
   keywords: ["snippets", "vscode", "sublime", "atom", "zed", "clipboard"],

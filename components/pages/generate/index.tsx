@@ -10,7 +10,7 @@ import {
 } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, Clipboard, Loader2, RefreshCw } from "lucide-react"
+import { Check, Clipboard, FilePlus2, Loader2, RefreshCw } from "lucide-react"
 import { motion } from "motion/react"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -23,7 +23,7 @@ import {
   MAX_TAB_TRIGGER_LENGTH,
 } from "@/lib/schema"
 import { DEFAULT_STATE, FormatKey } from "@/lib/types"
-import { formatDefinitions } from "@/lib/utils"
+import { cn, formatDefinitions } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -387,36 +387,6 @@ function GenerateSuspense() {
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
-                      name="description"
-                      render={({ field }) => (
-                        <FormItem>
-                          <div className="flex items-center justify-between gap-3">
-                            <FormLabel>Description</FormLabel>
-                            <span className="text-muted-foreground text-xs">
-                              {field.value?.length ?? 0}/
-                              {MAX_DESCRIPTION_LENGTH}
-                            </span>
-                          </div>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              onChange={(event) => {
-                                const value = event.target.value.slice(
-                                  0,
-                                  MAX_DESCRIPTION_LENGTH
-                                )
-                                field.onChange(value)
-                              }}
-                              maxLength={MAX_DESCRIPTION_LENGTH}
-                              placeholder="What does this snippet do?"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
                       name="tabTrigger"
                       render={({ field }) => (
                         <FormItem>
@@ -445,8 +415,6 @@ function GenerateSuspense() {
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
                       name="scope"
@@ -485,29 +453,79 @@ function GenerateSuspense() {
                         </FormItem>
                       )}
                     />
+                  </div>
+                  <div className="grid grid-cols-1 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="flex items-center justify-between gap-3">
+                            <FormLabel>Description</FormLabel>
+                            <span className="text-muted-foreground text-xs">
+                              {field.value?.length ?? 0}/
+                              {MAX_DESCRIPTION_LENGTH}
+                            </span>
+                          </div>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              onChange={(event) => {
+                                const value = event.target.value.slice(
+                                  0,
+                                  MAX_DESCRIPTION_LENGTH
+                                )
+                                field.onChange(value)
+                              }}
+                              maxLength={MAX_DESCRIPTION_LENGTH}
+                              placeholder="What does this snippet do?"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField
                       control={form.control}
                       name="isFileTemplate"
                       render={({ field }) => (
-                        <FormItem className="bg-background/60 flex min-h-11 flex-row items-center space-y-0 space-x-3 rounded-lg border px-3 py-2 md:mt-6">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value ?? false}
-                              onCheckedChange={(checked) =>
-                                field.onChange(
-                                  checked === true ? true : undefined
-                                )
-                              }
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel className="cursor-pointer">
-                              File Template
-                            </FormLabel>
-                            <p className="text-muted-foreground text-xs">
-                              Create a new file instead of inserting code
-                            </p>
-                          </div>
+                        <FormItem
+                          className={cn(
+                            "group from-primary/[0.08] via-background to-background hover:border-primary/30 relative col-span-full overflow-hidden rounded-xl border bg-gradient-to-br shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:shadow-md",
+                            field.value &&
+                              "border-primary/45 shadow-[0_12px_36px_-20px_color-mix(in_oklab,var(--primary)_70%,transparent)]"
+                          )}
+                        >
+                          <FormLabel className="flex w-full cursor-pointer items-center gap-3 p-4 sm:gap-4 sm:p-5">
+                            <span className="bg-primary/10 text-primary ring-primary/15 group-hover:bg-primary/15 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 transition-colors">
+                              <FilePlus2 className="size-5" />
+                            </span>
+                            <span className="min-w-0 flex-1 space-y-1">
+                              <span className="flex flex-wrap items-center gap-2">
+                                <span className="text-foreground font-semibold">
+                                  File template
+                                </span>
+                                <span className="border-primary/15 bg-primary/8 text-primary rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
+                                  Optional
+                                </span>
+                              </span>
+                              <span className="text-muted-foreground block text-xs leading-relaxed font-normal sm:text-sm">
+                                Create a complete new file instead of inserting
+                                code into an existing one.
+                              </span>
+                            </span>
+                            <FormControl>
+                              <Checkbox
+                                className="size-5 rounded-md shadow-sm"
+                                checked={field.value ?? false}
+                                onCheckedChange={(checked) =>
+                                  field.onChange(
+                                    checked === true ? true : undefined
+                                  )
+                                }
+                              />
+                            </FormControl>
+                          </FormLabel>
                         </FormItem>
                       )}
                     />
