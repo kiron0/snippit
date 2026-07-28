@@ -335,4 +335,522 @@ describe("\${1:subject}", () => {
   })
 })`,
   },
+  {
+    id: "cpp-bfs",
+    title: "Breadth-first search",
+    description: "Graph BFS with distance tracking from a chosen source.",
+    category: "Competitive Programming",
+    language: "C++",
+    scope: "cpp",
+    trigger: "bfs",
+    code: `vector<int> distance(\${1:n}, -1);
+queue<int> pending;
+
+distance[\${2:source}] = 0;
+pending.push(\${2:source});
+
+while (!pending.empty()) {
+    int node = pending.front();
+    pending.pop();
+
+    for (int next : \${3:graph}[node]) {
+        if (distance[next] != -1) continue;
+        distance[next] = distance[node] + 1;
+        pending.push(next);
+    }
+}
+$0`,
+  },
+  {
+    id: "cpp-disjoint-set",
+    title: "Disjoint set union",
+    description: "Union-find with path compression and union by size.",
+    category: "Competitive Programming",
+    language: "C++",
+    scope: "cpp",
+    trigger: "dsu",
+    code: `struct DSU {
+    vector<int> parent, size;
+
+    explicit DSU(int n) : parent(n), size(n, 1) {
+        iota(parent.begin(), parent.end(), 0);
+    }
+
+    int find(int node) {
+        return parent[node] == node
+            ? node
+            : parent[node] = find(parent[node]);
+    }
+
+    bool unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return false;
+        if (size[a] < size[b]) swap(a, b);
+        parent[b] = a;
+        size[a] += size[b];
+        return true;
+    }
+};
+
+DSU \${1:dsu}(\${2:n});`,
+  },
+  {
+    id: "cpp-dijkstra",
+    title: "Dijkstra shortest paths",
+    description: "Priority-queue shortest paths for non-negative edge weights.",
+    category: "Competitive Programming",
+    language: "C++",
+    scope: "cpp",
+    trigger: "dijkstra",
+    code: `const long long INF = 4e18;
+vector<long long> distance(\${1:n}, INF);
+priority_queue<
+    pair<long long, int>,
+    vector<pair<long long, int>>,
+    greater<pair<long long, int>>
+> pending;
+
+distance[\${2:source}] = 0;
+pending.push({0, \${2:source}});
+
+while (!pending.empty()) {
+    auto [cost, node] = pending.top();
+    pending.pop();
+    if (cost != distance[node]) continue;
+
+    for (auto [next, weight] : \${3:graph}[node]) {
+        if (cost + weight >= distance[next]) continue;
+        distance[next] = cost + weight;
+        pending.push({distance[next], next});
+    }
+}
+$0`,
+  },
+  {
+    id: "react-controlled-form",
+    title: "Controlled React form",
+    description: "Typed form state with submit handling and accessible labels.",
+    category: "Frontend",
+    language: "TSX",
+    scope: "typescriptreact",
+    trigger: "rform",
+    code: `import { FormEvent, useState } from "react"
+
+export function \${1:ContactForm}() {
+  const [value, setValue] = useState("")
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    \${2:console.log(value)}
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="\${3:message}">\${4:Message}</label>
+      <input
+        id="\${3:message}"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+      <button type="submit">\${5:Submit}</button>
+    </form>
+  )
+}`,
+  },
+  {
+    id: "react-debounce-hook",
+    title: "Debounced value hook",
+    description: "Reusable hook that delays rapidly changing values.",
+    category: "Frontend",
+    language: "TypeScript",
+    scope: "typescript,typescriptreact",
+    trigger: "usedebounce",
+    code: `import { useEffect, useState } from "react"
+
+export function useDebouncedValue<T>(value: T, delay = \${1:300}) {
+  const [debouncedValue, setDebouncedValue] = useState(value)
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setDebouncedValue(value)
+    }, delay)
+
+    return () => window.clearTimeout(timeout)
+  }, [value, delay])
+
+  return debouncedValue
+}`,
+  },
+  {
+    id: "react-error-boundary",
+    title: "React error boundary",
+    description: "Class boundary with typed fallback UI and reset support.",
+    category: "Frontend",
+    language: "TSX",
+    scope: "typescriptreact",
+    trigger: "errorboundary",
+    code: `import { Component, ErrorInfo, ReactNode } from "react"
+
+type Props = { children: ReactNode }
+type State = { error: Error | null }
+
+export class \${1:ErrorBoundary} extends Component<Props, State> {
+  state: State = { error: null }
+
+  static getDerivedStateFromError(error: Error): State {
+    return { error }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    \${2:console.error(error, info)}
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div role="alert">
+          <p>\${3:Something went wrong.}</p>
+          <button onClick={() => this.setState({ error: null })}>
+            Try again
+          </button>
+        </div>
+      )
+    }
+
+    return this.props.children
+  }
+}`,
+  },
+  {
+    id: "express-auth-middleware",
+    title: "Express auth middleware",
+    description: "Bearer-token middleware with early unauthorized responses.",
+    category: "Backend",
+    language: "TypeScript",
+    scope: "typescript",
+    trigger: "authmw",
+    code: `import type { NextFunction, Request, Response } from "express"
+
+export async function \${1:requireAuth}(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  const token = req.headers.authorization?.replace(/^Bearer\\s+/i, "")
+
+  if (!token) {
+    return res.status(401).json({ error: "Unauthorized" })
+  }
+
+  try {
+    \${2:res.locals.user = await verifyToken(token)}
+    return next()
+  } catch {
+    return res.status(401).json({ error: "Invalid token" })
+  }
+}`,
+  },
+  {
+    id: "express-error-handler",
+    title: "Express error handler",
+    description: "Central error middleware with safe production responses.",
+    category: "Backend",
+    language: "TypeScript",
+    scope: "typescript",
+    trigger: "errormw",
+    code: `import type { NextFunction, Request, Response } from "express"
+
+export function errorHandler(
+  error: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+) {
+  const status =
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof error.status === "number"
+      ? error.status
+      : 500
+
+  const message =
+    error instanceof Error ? error.message : "Internal server error"
+
+  return res.status(status).json({
+    error: status === 500 ? "Internal server error" : message,
+  })
+}`,
+  },
+  {
+    id: "node-pagination",
+    title: "Pagination parameters",
+    description: "Validated page and limit values with database-ready offset.",
+    category: "Backend",
+    language: "TypeScript",
+    scope: "typescript",
+    trigger: "paginate",
+    code: `const page = Math.max(1, Number.parseInt(String(req.query.page ?? "1"), 10))
+const limit = Math.min(
+  \${1:100},
+  Math.max(1, Number.parseInt(String(req.query.limit ?? "\${2:20}"), 10))
+)
+const offset = (page - 1) * limit
+
+const [items, total] = await Promise.all([
+  \${3:repository.findMany({ limit, offset })},
+  \${4:repository.count()},
+])
+
+return res.json({
+  data: items,
+  pagination: {
+    page,
+    limit,
+    total,
+    pages: Math.ceil(total / limit),
+  },
+})`,
+  },
+  {
+    id: "react-native-storage-hook",
+    title: "React Native storage hook",
+    description: "AsyncStorage-backed state with loading and persistence.",
+    category: "App Development",
+    language: "TSX",
+    scope: "typescriptreact",
+    trigger: "usestorage",
+    code: `import AsyncStorage from "@react-native-async-storage/async-storage"
+import { useEffect, useState } from "react"
+
+export function useStoredValue<T>(key: string, initialValue: T) {
+  const [value, setValue] = useState(initialValue)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    AsyncStorage.getItem(key)
+      .then((stored) => {
+        if (stored !== null) setValue(JSON.parse(stored))
+      })
+      .finally(() => setLoading(false))
+  }, [key])
+
+  async function updateValue(nextValue: T) {
+    setValue(nextValue)
+    await AsyncStorage.setItem(key, JSON.stringify(nextValue))
+  }
+
+  return { value, updateValue, loading }
+}`,
+  },
+  {
+    id: "react-native-list",
+    title: "React Native list",
+    description: "Typed FlatList with stable keys and empty-state content.",
+    category: "App Development",
+    language: "TSX",
+    scope: "typescriptreact",
+    trigger: "rnlist",
+    code: `import { FlatList, Text, View } from "react-native"
+
+type Item = {
+  id: string
+  \${1:title}: string
+}
+
+export function \${2:ItemList}({ items }: { items: Item[] }) {
+  return (
+    <FlatList
+      data={items}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => (
+        <View>
+          <Text>{item.\${1:title}}</Text>
+        </View>
+      )}
+      ListEmptyComponent={<Text>\${3:No items yet.}</Text>}
+    />
+  )
+}`,
+  },
+  {
+    id: "flutter-stateful-widget",
+    title: "Flutter stateful screen",
+    description: "Stateful screen with mounted-safe asynchronous updates.",
+    category: "App Development",
+    language: "Dart",
+    scope: "dart",
+    trigger: "statefulscreen",
+    code: `import 'package:flutter/material.dart';
+
+class \${1:Home}Screen extends StatefulWidget {
+  const \${1:Home}Screen({super.key});
+
+  @override
+  State<\${1:Home}Screen> createState() => _\${1:Home}ScreenState();
+}
+
+class _\${1:Home}ScreenState extends State<\${1:Home}Screen> {
+  bool loading = false;
+
+  Future<void> load() async {
+    setState(() => loading = true);
+    await \${2:Future<void>.delayed(const Duration(seconds: 1))};
+    if (!mounted) return;
+    setState(() => loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('\${3:Home}')),
+      body: Center(
+        child: loading
+            ? const CircularProgressIndicator()
+            : ElevatedButton(onPressed: load, child: const Text('Load')),
+      ),
+    );
+  }
+}`,
+  },
+  {
+    id: "sql-upsert",
+    title: "PostgreSQL upsert",
+    description: "Insert-or-update statement that returns the saved row.",
+    category: "Database",
+    language: "SQL",
+    scope: "sql",
+    trigger: "upsert",
+    code: `INSERT INTO \${1:table_name} (
+  \${2:id},
+  \${3:value}
+)
+VALUES (
+  \${4:id_value},
+  \${5:value_value}
+)
+ON CONFLICT (\${2:id})
+DO UPDATE SET
+  \${3:value} = EXCLUDED.\${3:value},
+  updated_at = CURRENT_TIMESTAMP
+RETURNING *;`,
+  },
+  {
+    id: "sql-keyset-pagination",
+    title: "Keyset pagination",
+    description: "Stable cursor pagination without large OFFSET scans.",
+    category: "Database",
+    language: "SQL",
+    scope: "sql",
+    trigger: "keyset",
+    code: `SELECT
+  \${1:id},
+  \${2:created_at},
+  \${3:*}
+FROM \${4:table_name}
+WHERE (
+  \${2:created_at},
+  \${1:id}
+) < (
+  \${5:cursor_created_at},
+  \${6:cursor_id}
+)
+ORDER BY
+  \${2:created_at} DESC,
+  \${1:id} DESC
+LIMIT \${7:20};`,
+  },
+  {
+    id: "sql-create-table",
+    title: "Create table migration",
+    description: "PostgreSQL table with timestamps, constraints, and index.",
+    category: "Database",
+    language: "SQL",
+    scope: "sql",
+    trigger: "createtable",
+    code: `CREATE TABLE \${1:table_name} (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  \${2:name} TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT \${1:table_name}_\${2:name}_unique UNIQUE (\${2:name})
+);
+
+CREATE INDEX \${1:table_name}_created_at_idx
+  ON \${1:table_name} (created_at DESC);`,
+  },
+  {
+    id: "playwright-test",
+    title: "Playwright browser test",
+    description: "Page test with semantic locators and URL assertion.",
+    category: "Testing",
+    language: "TypeScript",
+    scope: "typescript",
+    trigger: "pwtest",
+    code: `import { expect, test } from "@playwright/test"
+
+test("\${1:completes the user flow}", async ({ page }) => {
+  await page.goto("\${2:/}")
+
+  await page.getByRole("button", { name: "\${3:Get started}" }).click()
+
+  await expect(
+    page.getByRole("heading", { name: "\${4:Welcome}" })
+  ).toBeVisible()
+  await expect(page).toHaveURL(/\${5:\\/dashboard}/)
+})`,
+  },
+  {
+    id: "testing-library-component",
+    title: "React component test",
+    description: "Testing Library test driven through accessible user actions.",
+    category: "Testing",
+    language: "TSX",
+    scope: "typescriptreact",
+    trigger: "rtltest",
+    code: `import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { \${1:Component} } from "\${2:./component}"
+
+test("\${3:updates after user action}", async () => {
+  const user = userEvent.setup()
+  render(<\${1:Component} />)
+
+  await user.click(
+    screen.getByRole("button", { name: "\${4:Submit}" })
+  )
+
+  expect(
+    screen.getByText("\${5:Saved successfully}")
+  ).toBeInTheDocument()
+})`,
+  },
+  {
+    id: "vitest-async-test",
+    title: "Async service test",
+    description: "Mocked dependency test for successful async service output.",
+    category: "Testing",
+    language: "TypeScript",
+    scope: "typescript",
+    trigger: "asynctest",
+    code: `import { beforeEach, expect, it, vi } from "vitest"
+import { \${1:service} } from "\${2:./service}"
+import { \${3:dependency} } from "\${4:./dependency}"
+
+vi.mock("\${4:./dependency}")
+
+beforeEach(() => {
+  vi.clearAllMocks()
+})
+
+it("\${5:returns mapped data}", async () => {
+  vi.mocked(\${3:dependency}).mockResolvedValue(\${6:rawData})
+
+  const result = await \${1:service}()
+
+  expect(\${3:dependency}).toHaveBeenCalledOnce()
+  expect(result).toEqual(\${7:expectedData})
+})`,
+  },
 ]
