@@ -321,7 +321,7 @@ function GenerateSuspense() {
   return (
     <div className="min-h-screen pt-16 transition-colors">
       <Header />
-      <main className="bg-muted/20 min-h-screen w-full border-y py-6 sm:py-10">
+      <main className="bg-muted/20 min-h-screen w-full border-b py-6 sm:py-10">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
