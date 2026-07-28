@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -116,12 +117,33 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground min-w-80;
   }
 
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   ::selection {
     @apply bg-primary/20 text-foreground;
+  }
+}
+
+@keyframes theme-veil-expand {
+  0% {
+    clip-path: circle(0px at var(--veil-center));
+    opacity: 1;
+  }
+  70% {
+    clip-path: circle(var(--veil-radius) at var(--veil-center));
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(var(--veil-radius) at var(--veil-center));
+    opacity: 0;
   }
 }
 

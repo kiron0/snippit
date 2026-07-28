@@ -28,7 +28,7 @@ export function Header() {
         "top-0 z-50 w-full transition-colors",
         isAtTop
           ? "absolute left-0 bg-transparent"
-          : "fixed left-0 border-b bg-background/65 backdrop-blur-md"
+          : "bg-background/65 fixed left-0 border-b backdrop-blur-md"
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
