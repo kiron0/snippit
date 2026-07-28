@@ -61,11 +61,22 @@ export function generateMetadata(): Metadata {
       creator: config.author.twitter,
     },
     icons: {
-      icon: "/favicon.ico",
-      shortcut: "/favicon-16x16.png",
-      apple: "/apple-touch-icon.png",
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icons/icon-16.png", type: "image/png", sizes: "16x16" },
+        { url: "/icons/icon-32.png", type: "image/png", sizes: "32x32" },
+        { url: "/icons/icon-48.png", type: "image/png", sizes: "48x48" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [
+        {
+          url: "/apple-touch-icon.png",
+          type: "image/png",
+          sizes: "180x180",
+        },
+      ],
     },
-    manifest: `${config.url}/site.webmanifest`,
+    manifest: "/manifest.webmanifest",
   }
 }
 
@@ -74,8 +85,8 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#18181b" },
+    { media: "(prefers-color-scheme: light)", color: "#3156d3" },
+    { media: "(prefers-color-scheme: dark)", color: "#3156d3" },
   ],
 }
 
@@ -85,9 +96,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         className={cn(spaceGrotesk.className, firaCode.variable, "antialiased")}
+        suppressHydrationWarning
       >
         <Providers>{children}</Providers>
       </body>

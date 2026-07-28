@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Snippit code mark, maskable</title>
+  <defs>
+    <linearGradient id="background" x1="60" y1="28" x2="964" y2="996" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5577f0"/>
+      <stop offset=".52" stop-color="#3156d3"/>
+      <stop offset="1" stop-color="#172d91"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(820 110) rotate(132) scale(620)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#background)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <path d="m430 326-184 186 184 186M594 326l184 186-184 186M565 282 459 742" fill="none" stroke="#f8faff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

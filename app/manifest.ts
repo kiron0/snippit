@@ -3,33 +3,34 @@ import { config } from "@/config"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: config.name,
     short_name: config.name,
     description: config.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#3b82f6",
+    background_color: "#f7f8ff",
+    theme_color: "#3156d3",
+    orientation: "portrait-primary",
+    categories: ["developer", "productivity", "utilities"],
     icons: [
       {
-        src: "/favicon-16x16.png",
-        sizes: "16x16",
-        type: "image/png",
-      },
-      {
-        src: "/favicon-32x32.png",
-        sizes: "32x32",
-        type: "image/png",
-      },
-      {
-        src: "/android-chrome-192x192.png",
+        src: "/icons/icon-192.png",
         sizes: "192x192",
         type: "image/png",
+        purpose: "any",
       },
       {
-        src: "/android-chrome-512x512.png",
+        src: "/icons/icon-512.png",
         sizes: "512x512",
         type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   }

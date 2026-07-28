@@ -16,6 +16,6 @@ export const config = {
     buyMeACoffeeUrl: "https://www.buymeacoffee.com/_thk",
   },
   url: "https://snippit.kiron.dev",
-  ogImage: "/og.png",
+  ogImage: "/og-image.png",
   storageKey: `${name.toLowerCase()}-state`,
 }
