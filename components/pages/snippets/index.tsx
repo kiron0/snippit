@@ -22,6 +22,15 @@ import { cn } from "@/lib/utils"
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ScrollReveal } from "@/components/scroll-reveal"
 
@@ -233,16 +242,78 @@ export function SnippetsPage() {
                           </div>
                         </div>
 
-                        <div className="bg-muted/60 relative mx-3 min-h-48 flex-1 overflow-hidden rounded-xl border">
-                          <div className="text-muted-foreground flex items-center justify-between border-b px-3 py-2 text-[11px]">
-                            <span>{snippet.language}</span>
-                            <code className="font-mono">{snippet.trigger}</code>
-                          </div>
-                          <pre className="max-h-52 overflow-hidden p-4 font-mono text-xs leading-relaxed">
-                            <code>{snippet.code}</code>
-                          </pre>
-                          <div className="from-muted/0 via-muted/90 to-muted absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b" />
-                        </div>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <div
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`View full code for ${snippet.title}`}
+                              onKeyDown={(event) => {
+                                if (
+                                  event.key === "Enter" ||
+                                  event.key === " "
+                                ) {
+                                  event.preventDefault()
+                                  event.currentTarget.click()
+                                }
+                              }}
+                              className="bg-muted/60 focus-visible:ring-ring hover:border-primary/50 relative mx-3 min-h-48 flex-1 cursor-pointer overflow-hidden rounded-xl border transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                              <div className="text-muted-foreground flex items-center justify-between border-b px-3 py-2 text-[11px]">
+                                <span>{snippet.language}</span>
+                                <code className="font-mono">
+                                  {snippet.trigger}
+                                </code>
+                              </div>
+                              <pre className="max-h-52 overflow-hidden p-4 font-mono text-xs leading-relaxed">
+                                <code>{snippet.code}</code>
+                              </pre>
+                              <div className="from-muted/0 via-muted/90 to-muted pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b" />
+                            </div>
+                          </DialogTrigger>
+                          <DialogContent
+                            side="bottom"
+                            className="max-h-[90svh] sm:max-w-4xl!"
+                          >
+                            <DialogHeader>
+                              <DialogTitle>{snippet.title}</DialogTitle>
+                              <DialogDescription>
+                                {snippet.language} · Trigger:{" "}
+                                <code className="text-foreground font-mono">
+                                  {snippet.trigger}
+                                </code>
+                              </DialogDescription>
+                            </DialogHeader>
+                            <pre className="bg-muted/60 max-h-[60svh] max-w-full overflow-auto rounded-xl border p-4 font-mono text-xs leading-relaxed sm:text-sm">
+                              <code>{snippet.code}</code>
+                            </pre>
+                            <DialogFooter className="gap-2 sm:space-x-0">
+                              <button
+                                type="button"
+                                onClick={() => copySnippet(snippet)}
+                                className={buttonVariants({
+                                  variant: "outline",
+                                })}
+                              >
+                                {copied ? (
+                                  <Check className="text-emerald-500" />
+                                ) : (
+                                  <Copy />
+                                )}
+                                {copied ? "Copied" : "Copy code"}
+                              </button>
+                              <Link
+                                href={generatorHref(snippet)}
+                                className={buttonVariants({
+                                  variant: "default",
+                                })}
+                              >
+                                <Clipboard />
+                                Customize
+                              </Link>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
 
                         <div className="grid grid-cols-2 gap-2 p-3">
                           <button
