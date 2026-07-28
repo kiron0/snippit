@@ -456,8 +456,9 @@ function GenerateSuspense() {
                             </span>
                           </div>
                           <FormControl>
-                            <Input
+                            <Textarea
                               {...field}
+                              className="h-24 resize-none"
                               onChange={(event) => {
                                 const value = event.target.value.slice(
                                   0,
@@ -570,7 +571,7 @@ function GenerateSuspense() {
                 className="border-input bg-background relative overflow-hidden rounded-xl border"
               >
                 <pre
-                  className="min-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed sm:p-5 xl:h-[calc(100vh-255px)]"
+                  className="min-h-96 overflow-auto p-4 font-mono text-sm leading-relaxed sm:p-5 xl:h-[calc(100vh-325px)]"
                   onClick={handleToggleSelectOutput}
                   onMouseDown={(event) => {
                     event.preventDefault()
