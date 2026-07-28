@@ -6,7 +6,6 @@ export type ParsedSnippet = {
   snippet: string
   format: FormatKey
   scope?: string
-  isFileTemplate?: boolean
 }
 
 function unescapeVSCode(str: string): string {
@@ -28,10 +27,10 @@ export function parseExistingSnippet(input: string): ParsedSnippet | null {
   const trimmed = input.trim()
 
   const vscodeMatch = trimmed.match(
-    /"([^"]+)":\s*\{\s*"prefix":\s*"([^"]+)",(?:\s*"scope":\s*"([^"]+)",)?(?:\s*"isFileTemplate":\s*(true|false),)?\s*"body":\s*\[([\s\S]*?)\],\s*"description":\s*"([^"]+)"\s*\}/
+    /"([^"]+)":\s*\{\s*"prefix":\s*"([^"]+)",(?:\s*"scope":\s*"([^"]+)",)?\s*"body":\s*\[([\s\S]*?)\],\s*"description":\s*"([^"]+)"\s*\}/
   )
   if (vscodeMatch) {
-    const bodyLines = vscodeMatch[5]
+    const bodyLines = vscodeMatch[4]
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line.length > 0)
@@ -40,17 +39,11 @@ export function parseExistingSnippet(input: string): ParsedSnippet | null {
       .join("\n")
 
     return {
-      description: vscodeMatch[1] || vscodeMatch[6] || "",
+      description: vscodeMatch[1] || vscodeMatch[5] || "",
       tabTrigger: vscodeMatch[2] || "",
       snippet: bodyLines,
       format: FormatKey.VSCODE,
       scope: vscodeMatch[3] || undefined,
-      isFileTemplate:
-        vscodeMatch[4] === "true"
-          ? true
-          : vscodeMatch[4] === "false"
-            ? false
-            : undefined,
     }
   }
 
@@ -121,10 +114,6 @@ export function parseExistingSnippet(input: string): ParsedSnippet | null {
           scope:
             typeof snippetData.scope === "string"
               ? snippetData.scope
-              : undefined,
-          isFileTemplate:
-            typeof snippetData.isFileTemplate === "boolean"
-              ? snippetData.isFileTemplate
               : undefined,
         }
       }

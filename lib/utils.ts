@@ -51,8 +51,7 @@ export const formatDefinitions: Record<
             values.description,
             values.tabTrigger,
             values.snippet,
-            values.scope,
-            values.isFileTemplate
+            values.scope
           )
         )
       ),

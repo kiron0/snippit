@@ -28,7 +28,6 @@ export const formSchema = z.object({
     }),
   format: z.enum(Object.values(FormatKey)),
   scope: z.string().max(MAX_SCOPE_LENGTH).optional(),
-  isFileTemplate: z.boolean().optional(),
 })
 
 export {

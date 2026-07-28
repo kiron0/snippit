@@ -10,7 +10,7 @@ import {
 } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, Clipboard, FilePlus2, Loader2, RefreshCw } from "lucide-react"
+import { Check, Clipboard, Loader2, RefreshCw } from "lucide-react"
 import { motion } from "motion/react"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -25,7 +25,6 @@ import {
 import { DEFAULT_STATE, FormatKey } from "@/lib/types"
 import { formatDefinitions } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   Form,
   FormControl,
@@ -56,7 +55,6 @@ function GenerateSuspense() {
     const tabTriggerParam = params.get("tabTrigger")
     const snippetParam = params.get("snippet")
     const scopeParam = params.get("scope")
-    const isFileTemplateParam = params.get("isFileTemplate")
 
     const next: FormValues = { ...DEFAULT_STATE }
     if (
@@ -75,8 +73,6 @@ function GenerateSuspense() {
     if (snippetParam !== null)
       next.snippet = snippetParam.slice(0, MAX_SNIPPET_LENGTH)
     if (scopeParam !== null) next.scope = scopeParam.slice(0, MAX_SCOPE_LENGTH)
-    if (isFileTemplateParam !== null)
-      next.isFileTemplate = isFileTemplateParam === "true"
     return next
   }, [searchParams])
 
@@ -90,11 +86,6 @@ function GenerateSuspense() {
   const snippet = useWatch({ control: form.control, name: "snippet" })
   const format = useWatch({ control: form.control, name: "format" })
   const scope = useWatch({ control: form.control, name: "scope" })
-  const isFileTemplate = useWatch({
-    control: form.control,
-    name: "isFileTemplate",
-  })
-
   const currentState = useMemo<FormValues>(
     () => ({
       description: description || "",
@@ -102,9 +93,8 @@ function GenerateSuspense() {
       snippet: snippet || "",
       format: format || FormatKey.VSCODE,
       scope: scope,
-      isFileTemplate: isFileTemplate,
     }),
-    [description, tabTrigger, snippet, format, scope, isFileTemplate]
+    [description, tabTrigger, snippet, format, scope]
   )
 
   const output = useMemo(
@@ -143,8 +133,6 @@ function GenerateSuspense() {
       params.set("snippet", state.snippet.slice(0, MAX_SNIPPET_LENGTH))
     params.set("format", state.format)
     if (state.scope) params.set("scope", state.scope.slice(0, MAX_SCOPE_LENGTH))
-    if (state.isFileTemplate !== undefined)
-      params.set("isFileTemplate", String(state.isFileTemplate))
     return params.toString()
   }, [])
 
@@ -482,44 +470,6 @@ function GenerateSuspense() {
                             />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="isFileTemplate"
-                      render={({ field }) => (
-                        <FormItem className="bg-background col-span-full overflow-hidden rounded-xl border">
-                          <FormLabel className="flex w-full cursor-pointer items-center gap-3 p-4 sm:gap-4 sm:p-5">
-                            <span className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg border">
-                              <FilePlus2 className="size-5" />
-                            </span>
-                            <span className="min-w-0 flex-1 space-y-1">
-                              <span className="flex flex-wrap items-center gap-2">
-                                <span className="text-foreground font-semibold">
-                                  File template
-                                </span>
-                                <span className="border-primary/15 bg-primary/8 text-primary rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
-                                  Optional
-                                </span>
-                              </span>
-                              <span className="text-muted-foreground block text-xs leading-relaxed font-normal sm:text-sm">
-                                Create a complete new file instead of inserting
-                                code into an existing one.
-                              </span>
-                            </span>
-                            <FormControl>
-                              <Checkbox
-                                className="size-5 rounded-md"
-                                checked={field.value ?? false}
-                                onCheckedChange={(checked) =>
-                                  field.onChange(
-                                    checked === true ? true : undefined
-                                  )
-                                }
-                              />
-                            </FormControl>
-                          </FormLabel>
                         </FormItem>
                       )}
                     />

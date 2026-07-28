@@ -4,8 +4,7 @@ export function parseVSCode(
   description: string,
   tabTrigger: string,
   snippet: string,
-  scope?: string,
-  isFileTemplate?: boolean
+  scope?: string
 ) {
   const separatedSnippet = snippet
     .replace(/\\(?![btnr])/g, "\\\\")
@@ -19,12 +18,8 @@ export function parseVSCode(
   })
 
   const scopeField = scope ? ` "scope": "${scope}",` : ""
-  const isFileTemplateField =
-    isFileTemplate !== undefined ? ` "isFileTemplate": ${isFileTemplate},` : ""
-
   return html`
-    "${description}": { "prefix":
-    "${tabTrigger}",${scopeField}${isFileTemplateField} "body": [
+    "${description}": { "prefix": "${tabTrigger}",${scopeField} "body": [
     ${newSnippet.join("\n")} ], "description": "${description}" }
   `
 }

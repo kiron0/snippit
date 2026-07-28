@@ -14,5 +14,4 @@ export const DEFAULT_STATE: FormValues = {
   snippet: "",
   format: FormatKey.VSCODE,
   scope: undefined,
-  isFileTemplate: undefined,
 }

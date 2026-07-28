@@ -80,7 +80,6 @@ export function PasteSnippetDialog({ onParse }: PasteSnippetDialogProps) {
       snippet: parsed.snippet,
       format: parsed.format,
       scope: parsed.scope,
-      isFileTemplate: parsed.isFileTemplate,
     })
     setOpen(false)
     setPasteInput("")
