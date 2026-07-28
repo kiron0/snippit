@@ -18,27 +18,31 @@ const ogFonts = [
 
 await mkdir(iconsDir, { recursive: true })
 
-const iconTargets = [
-  [16, "icon-16.png"],
-  [32, "icon-32.png"],
-  [48, "icon-48.png"],
-  [192, "icon-192.png"],
-  [512, "icon-512.png"],
-]
-
-await Promise.all(
-  iconTargets.map(([size, filename]) =>
-    sharp(iconSource)
-      .resize(size, size)
-      .png({ compressionLevel: 9 })
-      .toFile(path.join(iconsDir, filename))
+const iconSizes = [16, 32, 48, 180, 192, 512]
+const iconImages = new Map(
+  await Promise.all(
+    iconSizes.map(async (size) => [
+      size,
+      await sharp(iconSource)
+        .resize(size, size)
+        .png({ compressionLevel: 9 })
+        .toBuffer(),
+    ])
   )
 )
 
+function getIcon(size) {
+  const image = iconImages.get(size)
+
+  if (!image) {
+    throw new Error(`Missing rendered icon size: ${size}`)
+  }
+
+  return image
+}
+
 const icoSizes = [16, 32, 48]
-const icoImages = await Promise.all(
-  icoSizes.map((size) => readFile(path.join(iconsDir, `icon-${size}.png`)))
-)
+const icoImages = icoSizes.map(getIcon)
 const icoHeaderSize = 6 + icoImages.length * 16
 const icoHeader = Buffer.alloc(icoHeaderSize)
 icoHeader.writeUInt16LE(0, 0)
@@ -65,32 +69,27 @@ await writeFile(
   Buffer.concat([icoHeader, ...icoImages])
 )
 
-await sharp(maskableSource)
+const iconOutputs = [
+  [16, path.join(iconsDir, "icon-16.png")],
+  [32, path.join(iconsDir, "icon-32.png")],
+  [48, path.join(iconsDir, "icon-48.png")],
+  [192, path.join(iconsDir, "icon-192.png")],
+  [512, path.join(iconsDir, "icon-512.png")],
+  [180, path.join(publicDir, "apple-touch-icon.png")],
+  [16, path.join(publicDir, "favicon-16x16.png")],
+  [32, path.join(publicDir, "favicon-32x32.png")],
+  [192, path.join(publicDir, "android-chrome-192x192.png")],
+  [512, path.join(publicDir, "android-chrome-512x512.png")],
+]
+
+const maskableImage = await sharp(maskableSource)
   .resize(512, 512)
   .png({ compressionLevel: 9 })
-  .toFile(path.join(iconsDir, "icon-maskable-512.png"))
+  .toBuffer()
 
 await Promise.all([
-  sharp(iconSource)
-    .resize(180, 180)
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(publicDir, "apple-touch-icon.png")),
-  sharp(iconSource)
-    .resize(16, 16)
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(publicDir, "favicon-16x16.png")),
-  sharp(iconSource)
-    .resize(32, 32)
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(publicDir, "favicon-32x32.png")),
-  sharp(iconSource)
-    .resize(192, 192)
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(publicDir, "android-chrome-192x192.png")),
-  sharp(iconSource)
-    .resize(512, 512)
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(publicDir, "android-chrome-512x512.png")),
+  ...iconOutputs.map(([size, target]) => writeFile(target, getIcon(size))),
+  writeFile(path.join(iconsDir, "icon-maskable-512.png"), maskableImage),
 ])
 
 const ogSvg = await readFile(ogSource, "utf8")

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { config } from "@/config"
-import { BookOpen, Code, Home, Library, Menu, WandSparkles } from "lucide-react"
+import { BookOpen, Home, Library, Menu, WandSparkles } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { BrandIcon } from "@/components/brand-icon"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 const NAV_ITEMS = [
@@ -58,9 +59,7 @@ export function Header() {
           href="/"
           className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
         >
-          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-            <Code className="h-4 w-4" />
-          </div>
+          <BrandIcon priority />
           <span className="truncate text-base font-semibold tracking-tight sm:text-lg">
             {config.name}
           </span>
@@ -109,9 +108,7 @@ export function Header() {
             >
               <SheetHeader className="border-b p-5">
                 <div className="flex items-center gap-2">
-                  <div className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
-                    <Code className="size-4" />
-                  </div>
+                  <BrandIcon />
                   <SheetTitle>{config.name}</SheetTitle>
                 </div>
                 <SheetDescription className="text-left">
