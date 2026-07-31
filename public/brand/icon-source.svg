@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
-  <title id="title">Snippit code mark</title>
-  <defs>
-    <linearGradient id="background" x1="124" y1="92" x2="900" y2="932" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#5577f0"/>
-      <stop offset=".52" stop-color="#3156d3"/>
-      <stop offset="1" stop-color="#172d91"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(816 136) rotate(132) scale(590)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff" stop-opacity=".28"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1024" height="1024" rx="224" fill="url(#background)"/>
-  <rect width="1024" height="1024" rx="224" fill="url(#glow)"/>
-  <path d="m420 292-218 220 218 220M604 292l218 220-218 220M574 238 450 786" fill="none" stroke="#f8faff" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title" role="img" viewBox="0 0 1024 1024"><title id="title">Snippit code mark</title><defs><linearGradient id="background" x1="124" x2="900" y1="92" y2="932" gradientUnits="userSpaceOnUse"><stop stop-color="#5577f0"/><stop offset=".52" stop-color="#3156d3"/><stop offset="1" stop-color="#172d91"/></linearGradient><radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(816 136) rotate(132) scale(590)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#background)" rx="224"/><rect width="1024" height="1024" fill="url(#glow)" rx="224"/><path fill="none" stroke="#f8faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="74" d="m420 292-218 220 218 220M604 292l218 220-218 220M574 238 450 786"/></svg>
